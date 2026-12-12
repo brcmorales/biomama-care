@@ -39,7 +39,7 @@ As telas em `design/canvas-source/` são arquivos `.dc.html` do canvas de design
 | Teal profundo | `#0A6B63` |
 | Verde-água | `#9ED3C7` |
 | Verde-sálvia | `#A9C2A3` |
-| Rosa pastel | `#FBC5CF` (confirmar com a cliente: texto da marca cita `#F8C5CF`) |
+| Rosa pastel | `#FBC5CF` (decidido; o texto da marca cita `#F8C5CF`, diferença imperceptível) |
 | Off-white | `#FAF6EE` |
 
 Fontes do esboço: Playfair Display (títulos), Quicksand e Nunito Sans (texto).

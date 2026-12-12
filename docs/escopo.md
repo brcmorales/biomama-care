@@ -25,7 +25,7 @@
 
 ## Decisões em aberto
 1. ~~Local e moeda~~ **Decidido:** Dublin, euro (€) e GDPR.
-2. **Rosa oficial:** `#FBC5CF` ou `#F8C5CF`.
+2. **Rosa oficial:** decidido em 2026-12-12 — `#FBC5CF` (valor da folha de identidade visual; o texto da marca cita `#F8C5CF`, diferença imperceptível).
 3. Preços, número de WhatsApp, @ do Instagram e e-mail (placeholders no esboço).
 4. Tradução PT/EN: revisão dos textos pela cliente.
 
