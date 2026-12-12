@@ -65,7 +65,8 @@ p { margin: 0 0 1em; }
 .nav { display: flex; align-items: center; gap: 1.1rem; flex-wrap: wrap; font-family: var(--font-ui); font-weight: 700; }
 .nav a { text-decoration: none; color: var(--ink); }
 .nav a:hover { color: var(--teal); }
-.nav a.btn, .nav a.btn:hover { color: #fff; }
+.nav a.btn { background: var(--pink); border-color: var(--pink); color: var(--teal-dark); }
+.nav a.btn:hover { background: #f7aebb; border-color: #f7aebb; color: var(--teal-dark); box-shadow: 0 8px 20px rgba(247, 174, 187, .55); }
 .lang { display: inline-flex; border: 2px solid var(--teal); border-radius: 999px; overflow: hidden; }
 .lang button { border: 0; background: transparent; color: var(--teal); font-family: var(--font-ui); font-weight: 700; padding: .3rem .8rem; cursor: pointer; }
 .lang button[aria-current="true"] { background: var(--teal); color: #fff; }
