@@ -14,7 +14,21 @@ Fase de **esboço visual** (sem código de aplicação ainda).
 | `brand/` | Identidade visual, papel timbrado, modelo de carrossel e textos da marca |
 | `design/canvas-source/` | Código-fonte das 6 telas do esboço (Home, Serviços, Agendamento, Login, Admin, App) |
 | `design/assets/` | Logo e elementos florais recortados da identidade visual |
-| `docs/` | Escopo, decisões em aberto e requisitos de segurança |
+| `design/screens/` | Imagens PNG de cada tela do esboço |
+| `docs/` | Escopo, fluxogramas, modelo do banco de dados e requisitos de segurança |
+
+## Esboço visual
+
+| | |
+|---|---|
+| **Home** (EN/PT) | ![Home](design/screens/01-home.png) |
+| **Serviços e valores** | ![Serviços](design/screens/02-servicos.png) |
+| **Agendamento** (só cadastradas) | ![Agendamento](design/screens/03-agendamento.png) |
+| **Login / Cadastro** | ![Login](design/screens/04-login.png) |
+| **Painel do administrador** | ![Admin](design/screens/05-painel-admin.png) |
+| **App mobile** | ![App](design/screens/06-app-mobile.png) |
+
+> Nas imagens os títulos aparecem com uma fonte substituta. O esboço original usa Playfair Display, Quicksand e Nunito Sans.
 
 As telas em `design/canvas-source/` são arquivos `.dc.html` do canvas de design e **não abrem direto no navegador**. Servem como registro do esboço.
 
@@ -32,4 +46,6 @@ Fontes do esboço: Playfair Display (títulos), Quicksand e Nunito Sans (texto).
 
 ## Próximos passos
 
-Veja [`docs/escopo.md`](docs/escopo.md).
+- [`docs/escopo.md`](docs/escopo.md): escopo e decisões em aberto
+- [`docs/fluxogramas.md`](docs/fluxogramas.md): jornada da cliente, acesso ao agendamento, fluxo do admin
+- [`docs/banco-de-dados.md`](docs/banco-de-dados.md): modelo do banco de dados e segurança mínima

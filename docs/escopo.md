@@ -24,7 +24,7 @@
 - Nunca versionar chaves, senhas ou arquivos `.env`.
 
 ## Decisões em aberto
-1. **Local e moeda:** o texto da cliente fala em Dublin (€, GDPR); o briefing inicial falava em Irlanda do Norte (£, UK GDPR). O esboço usa Dublin e €.
+1. ~~Local e moeda~~ **Decidido:** Dublin, euro (€) e GDPR.
 2. **Rosa oficial:** `#FBC5CF` ou `#F8C5CF`.
 3. Preços, número de WhatsApp, @ do Instagram e e-mail (placeholders no esboço).
 4. Tradução PT/EN: revisão dos textos pela cliente.
