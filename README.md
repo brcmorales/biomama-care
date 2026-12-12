@@ -48,4 +48,5 @@ Fontes do esboço: Playfair Display (títulos), Quicksand e Nunito Sans (texto).
 
 - [`docs/escopo.md`](docs/escopo.md): escopo e decisões em aberto
 - [`docs/fluxogramas.md`](docs/fluxogramas.md): jornada da cliente, acesso ao agendamento, fluxo do admin
-- [`docs/banco-de-dados.md`](docs/banco-de-dados.md): modelo do banco de dados e segurança mínima
+- [`docs/banco-de-dados.md`](docs/banco-de-dados.md): modelo do banco de dados
+- [`docs/arquitetura-seguranca.md`](docs/arquitetura-seguranca.md): stack, riscos, GDPR e fases
