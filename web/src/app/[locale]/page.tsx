@@ -14,7 +14,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   return (
     <>
       <section className="hero">
-        <Image className="deco" src="/brand/flower-tr.png" alt="" width={156} height={185} style={{ top: 0, right: 0 }} />
+        <Image className="deco deco-tr" src="/brand/flower-tr.png" alt="" width={312} height={370} priority />
         <div className="wrap">
           <div className="reveal">
             <p className="eyebrow">{t('eyebrow')}</p>
