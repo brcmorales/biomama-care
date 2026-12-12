@@ -50,3 +50,4 @@ Fontes do esboço: Playfair Display (títulos), Quicksand e Nunito Sans (texto).
 - [`docs/fluxogramas.md`](docs/fluxogramas.md): jornada da cliente, acesso ao agendamento, fluxo do admin
 - [`docs/banco-de-dados.md`](docs/banco-de-dados.md): modelo do banco de dados
 - [`docs/arquitetura-seguranca.md`](docs/arquitetura-seguranca.md): stack, riscos, GDPR e fases
+- [`docs/legal/`](docs/legal/README.md): rascunhos de política de privacidade, cookies e termos
