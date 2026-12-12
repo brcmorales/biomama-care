@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Biomama Care — Admin dashboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&amp;family=Quicksand:wght@400;500;600&amp;family=Nunito+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FAF6EE}
+.deco{mix-blend-mode:multiply;pointer-events:none}
+</style>
+</helmet>
+<div style="width: 100%; min-height: 1250px; background: #FAF6EE; font-family: 'Nunito Sans', sans-serif; color: #23413E; display: flex; flex-wrap: wrap">
+  <aside style="flex: 0 0 260px; background: #0A6B63; color: #fff; padding: 28px 20px; display: flex; flex-direction: column; gap: 8px; box-sizing: border-box">
+    <div style="font-family: 'Playfair Display', serif; font-weight: 600; font-size: 24px; padding: 0 12px 20px">Biomama Care<div style="font-family: 'Quicksand', sans-serif; font-size: 13px; letter-spacing: .12em; color: #FBC5CF; margin-top: 4px">Admin</div></div>
+    <a href="#d" style="text-decoration: none; color: #0A6B63; background: #FAF6EE; padding: 14px 16px; border-radius: 14px; font-weight: 700">Dashboard</a>
+    <a href="#a" style="text-decoration: none; color: #fff; padding: 14px 16px; border-radius: 14px">Appointments</a>
+    <a href="#s" style="text-decoration: none; color: #fff; padding: 14px 16px; border-radius: 14px">Services &amp; prices</a>
+    <a href="#p" style="text-decoration: none; color: #fff; padding: 14px 16px; border-radius: 14px">Products</a>
+    <a href="#c" style="text-decoration: none; color: #fff; padding: 14px 16px; border-radius: 14px">Clients</a>
+    <a href="#m" style="text-decoration: none; color: #fff; padding: 14px 16px; border-radius: 14px">Marketing</a>
+    <a href="#pay" style="text-decoration: none; color: #BFE0D9; padding: 14px 16px; border-radius: 14px">Payments · hidden</a>
+  </aside>
+  <main style="flex: 1 1 760px; padding: 40px; display: flex; flex-direction: column; gap: 28px; min-width: 0; position: relative">
+    <header style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px">
+      <div><h1 style="margin: 0; font-family: 'Playfair Display', serif; font-weight: 500; font-size: 36px; color: #0A6B63">Good evening, Dayse</h1><p style="margin: 4px 0 0; color: #5B6F6C">Here is how your practice is doing this month.</p></div>
+      <a href="Login.dc.html" style="text-decoration: none; border: 1.5px solid #0A6B63; color: #0A6B63; font-family: 'Quicksand', sans-serif; font-weight: 600; padding: 10px 20px; border-radius: 999px">Log out</a>
+    </header>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px">
+      <div style="background: #fff; border: 1px solid #F1E3DF; border-radius: 22px; padding: 24px"><div style="color: #5B6F6C; font-size: 14px">Bookings this month</div><div style="font-family: 'Playfair Display', serif; font-size: 40px; color: #0A6B63">[00]</div></div>
+      <div style="background: #FDF0F2; border-radius: 22px; padding: 24px"><div style="color: #6B5560; font-size: 14px">New clients</div><div style="font-family: 'Playfair Display', serif; font-size: 40px; color: #9C3F58">[00]</div></div>
+      <div style="background: #EAF5F1; border-radius: 22px; padding: 24px"><div style="color: #4A5E5B; font-size: 14px">Revenue</div><div style="font-family: 'Playfair Display', serif; font-size: 40px; color: #0A6B63">€[0,000]</div></div>
+      <div style="background: #fff; border: 1px solid #F1E3DF; border-radius: 22px; padding: 24px"><div style="color: #5B6F6C; font-size: 14px">Instagram → bookings</div><div style="font-family: 'Playfair Display', serif; font-size: 40px; color: #0A6B63">[00%]</div></div>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 20px">
+      <section style="flex: 2 1 460px; background: #fff; border: 1px solid #F1E3DF; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 16px">
+        <h2 style="margin: 0; font-family: 'Playfair Display', serif; font-weight: 500; font-size: 24px">Bookings over time</h2>
+        <svg viewBox="0 0 600 200" role="img" aria-label="Sample bookings chart" style="width: 100%; height: auto">
+          <path d="M0 160 C60 140 90 100 150 110 S250 60 310 80 S420 30 480 50 S560 20 600 30 L600 200 L0 200Z" fill="#FDE6EA"/>
+          <path d="M0 160 C60 140 90 100 150 110 S250 60 310 80 S420 30 480 50 S560 20 600 30" fill="none" stroke="#B8506A" stroke-width="3"/>
+          <path d="M0 175 C80 165 120 150 190 150 S300 120 380 125 S520 90 600 85" fill="none" stroke="#0A6B63" stroke-width="3" stroke-dasharray="6 6"/>
+        </svg>
+        <div style="display: flex; gap: 20px; font-size: 13px; color: #5B6F6C"><span>▬ Bookings</span><span>┅ Returning clients</span><span>(sample data)</span></div>
+      </section>
+      <section style="flex: 1 1 300px; background: #fff; border: 1px solid #F1E3DF; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 14px">
+        <h2 style="margin: 0; font-family: 'Playfair Display', serif; font-weight: 500; font-size: 24px">Today's appointments</h2>
+        <div style="display: flex; gap: 14px; align-items: center; padding: 12px; border-radius: 16px; background: #EAF5F1"><strong style="color: #0A6B63">09:00</strong><span>[Client] · Home visit</span></div>
+        <div style="display: flex; gap: 14px; align-items: center; padding: 12px; border-radius: 16px; background: #FDF0F2"><strong style="color: #9C3F58">11:30</strong><span>[Client] · Online</span></div>
+        <div style="display: flex; gap: 14px; align-items: center; padding: 12px; border-radius: 16px; background: #EEF3EC"><strong style="color: #4F6B4A">14:30</strong><span>[Client] · Clinic</span></div>
+      </section>
+    </div>
+    <section style="background: #fff; border: 1px solid #F1E3DF; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px"><h2 style="margin: 0; font-family: 'Playfair Display', serif; font-weight: 500; font-size: 24px">Services &amp; prices</h2><button type="button" style="border: 0; background: #0A6B63; color: #fff; font-family: 'Quicksand', sans-serif; font-weight: 600; padding: 12px 22px; border-radius: 999px">+ Add service</button></div>
+      <div style="overflow-x: auto">
+        <table style="width: 100%; border-collapse: collapse; min-width: 560px; font-size: 15px">
+          <thead><tr style="text-align: left; color: #5B6F6C; font-size: 13px"><th style="padding: 10px">Service</th><th style="padding: 10px">Duration</th><th style="padding: 10px">Price</th><th style="padding: 10px">Visible</th><th style="padding: 10px"></th></tr></thead>
+          <tbody>
+            <tr style="border-top: 1px solid #F1E3DF"><td style="padding: 14px 10px">Prenatal preparation</td><td style="padding: 10px">60 min</td><td style="padding: 10px">€[PRICE]</td><td style="padding: 10px; color: #0A6B63; font-weight: 700">On</td><td style="padding: 10px"><a href="#edit" style="color: #9C3F58">Edit</a></td></tr>
+            <tr style="border-top: 1px solid #F1E3DF"><td style="padding: 14px 10px">Immediate postpartum visit</td><td style="padding: 10px">90 min</td><td style="padding: 10px">€[PRICE]</td><td style="padding: 10px; color: #0A6B63; font-weight: 700">On</td><td style="padding: 10px"><a href="#edit" style="color: #9C3F58">Edit</a></td></tr>
+            <tr style="border-top: 1px solid #F1E3DF"><td style="padding: 14px 10px">Online follow-up</td><td style="padding: 10px">30 min</td><td style="padding: 10px">€[PRICE]</td><td style="padding: 10px; color: #0A6B63; font-weight: 700">On</td><td style="padding: 10px"><a href="#edit" style="color: #9C3F58">Edit</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1250}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

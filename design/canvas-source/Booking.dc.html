@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Biomama Care — Book a session</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&amp;family=Quicksand:wght@400;500;600&amp;family=Nunito+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FAF6EE}
+a{color:#0A6B63}a:hover{color:#06504A}
+.slot{transition:all .2s ease;cursor:pointer}
+.slot:hover{border-color:#0A6B63}
+.deco{mix-blend-mode:multiply;pointer-events:none}
+</style>
+</helmet>
+<div style="width: 100%; min-height: 1250px; background: #FAF6EE; font-family: 'Nunito Sans', sans-serif; color: #23413E; position: relative; overflow: hidden">
+  <header style="border-bottom: 1px solid #EBD9D6">
+    <div style="max-width: 1200px; margin: 0 auto; padding: 16px 24px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap">
+      <a href="Main.dc.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none">
+        <img src="../assets/logo-mark.png" alt="" class="deco" style="width: 64px; height: 54px; object-fit: contain">
+        <span style="font-family: 'Playfair Display', serif; font-weight: 600; font-size: 24px; color: #0A6B63">Biomama Care</span>
+      </a>
+      <nav aria-label="Main" style="display: flex; gap: 28px; flex: 1; justify-content: center; flex-wrap: wrap; font-family: 'Quicksand', sans-serif; font-weight: 600; font-size: 15px">
+        <a href="Main.dc.html" style="text-decoration: none; color: #23413E">Home</a>
+        <a href="Services.dc.html" style="text-decoration: none; color: #23413E">Services</a>
+        <a href="Booking.dc.html" style="text-decoration: none; color: #0A6B63; border-bottom: 2px solid #FBC5CF; padding-bottom: 4px">Book</a>
+      </nav>
+      <div style="display: flex; align-items: center; gap: 10px; font-family: 'Quicksand', sans-serif; font-weight: 600">
+        <span style="width: 40px; height: 40px; border-radius: 50%; background: #FDE6EA; color: #9C3F58; display: grid; place-items: center">S</span>
+        Hello, [Client name]
+      </div>
+    </div>
+  </header>
+
+  <section style="position: relative; padding: 48px 24px 72px">
+    <img src="../assets/flower-tr.png" alt="" class="deco" style="position: absolute; right: -30px; top: -30px; width: 240px">
+    <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 32px; position: relative">
+      <h1 style="margin: 0; font-family: 'Playfair Display', serif; font-weight: 500; font-size: 46px; color: #0A6B63">Book your session</h1>
+      <ol aria-label="Booking steps" style="list-style: none; margin: 0; padding: 0; display: flex; gap: 12px; flex-wrap: wrap; font-family: 'Quicksand', sans-serif; font-weight: 600; font-size: 15px">
+        <li style="display: flex; align-items: center; gap: 8px; background: #EAF5F1; color: #0A6B63; padding: 10px 18px; border-radius: 999px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>1 · Service</li>
+        <li style="background: #0A6B63; color: #fff; padding: 10px 18px; border-radius: 999px">2 · Date &amp; time</li>
+        <li style="background: #fff; border: 1px solid #EBD9D6; padding: 10px 18px; border-radius: 999px; color: #5B6F6C">3 · Your details</li>
+        <li style="background: #fff; border: 1px solid #EBD9D6; padding: 10px 18px; border-radius: 999px; color: #5B6F6C">4 · Confirm</li>
+      </ol>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start">
+        <!-- Calendar -->
+        <div style="flex: 1 1 420px; background: #fff; border: 1px solid #F1E3DF; border-radius: 28px; padding: 32px; display: flex; flex-direction: column; gap: 20px">
+          <div style="display: flex; justify-content: space-between; align-items: center">
+            <button type="button" aria-label="Previous month" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid #EBD9D6; background: #fff; color: #0A6B63; font-size: 18px">‹</button>
+            <h2 style="margin: 0; font-family: 'Playfair Display', serif; font-weight: 500; font-size: 26px">January 2027</h2>
+            <button type="button" aria-label="Next month" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid #EBD9D6; background: #fff; color: #0A6B63; font-size: 18px">›</button>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; text-align: center; font-size: 13px; font-weight: 700; color: #5B6F6C">
+            <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px">
+            <sc-for list="{{days}}" as="d" hint-placeholder-count="35">
+              <sc-if value="{{d.blank}}" hint-placeholder-val="{{ false }}"><span style="height: 48px"></span></sc-if>
+              <sc-if value="{{d.sel}}" hint-placeholder-val="{{ false }}"><button type="button" class="slot" aria-label="{{d.label}}" aria-pressed="true" style="height: 48px; border-radius: 14px; border: 0; background: #0A6B63; color: #fff; font-family: 'Quicksand', sans-serif; font-weight: 600; font-size: 15px">{{d.n}}</button></sc-if>
+              <sc-if value="{{d.avail}}" hint-placeholder-val="{{ true }}"><button type="button" class="slot" onClick="{{d.pick}}" aria-label="{{d.label}}" style="height: 48px; border-radius: 14px; border: 1px solid #CFE9E2; background: #F1F9F6; color: #0A6B63; font-family: 'Quicksand', sans-serif; font-weight: 600; font-size: 15px">{{d.n}}</button></sc-if>
+              <sc-if value="{{d.off}}" hint-placeholder-val="{{ false }}"><button type="button" disabled="{{ true }}" aria-label="{{d.label}} unavailable" style="height: 48px; border-radius: 14px; border: 0; background: #F3EEEA; color: #8F8782; font-family: 'Quicksand', sans-serif; font-weight: 600; font-size: 15px">{{d.n}}</button></sc-if>
+            </sc-for>
+          </div>
+          <div style="display: flex; gap: 18px; font-size: 13px; color: #5B6F6C; flex-wrap: wrap">
+            <span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 50%; background: #9ED3C7"></span>Available</span>
+            <span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 50%; background: #0A6B63"></span>Selected</span>
+            <span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 50%; background: #E4DCD6"></span>Unavailable</span>
+          </div>
+        </div>
+
+        <!-- Slots + summary -->
+        <div style="flex: 1 1 360px; display: flex; flex-direction: column; gap: 24px">
+          <div style="background: #fff; border: 1px solid #F1E3DF; border-radius: 28px; padding: 32px; display: flex; flex-direction: column; gap: 16px">
+            <h2 style="margin: 0; font-family: 'Playfair Display', serif; font-weight: 500; font-size: 22px">Available times · {{dayLabel}}</h2>
+            <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+              <sc-for list="{{slots}}" as="t" hint-placeholder-count="6">
+                <sc-if value="{{t.sel}}" hint-placeholder-val="{{ false }}"><button type="button" class="slot" aria-pressed="true" style="height: 48px; border-radius: 999px; border: 0; background: #0A6B63; color: #fff; font-family: 'Quicksand', sans-serif; font-weight: 600; font-size: 15px">{{t.time}}</button></sc-if>
+                <sc-if value="{{t.avail}}" hint-placeholder-val="{{ true }}"><button type="button" class="slot" onClick="{{t.pick}}" style="height: 48px; border-radius: 999px; border: 1px solid #CFE9E2; background: #fff; color: #0A6B63; font-family: 'Quicksand', sans-serif; font-weight: 600; font-size: 15px">{{t.time}}</button></sc-if>
+                <sc-if value="{{t.off}}" hint-placeholder-val="{{ false }}"><button type="button" disabled="{{ true }}" style="height: 48px; border-radius: 999px; border: 1px solid #EBD9D6; background: #F3EEEA; color: #8F8782; text-decoration: line-through; font-family: 'Quicksand', sans-serif; font-weight: 600; font-size: 15px">{{t.time}}</button></sc-if>
+              </sc-for>
+            </div>
+            <p style="margin: 0; font-size: 13px; color: #5B6F6C">Times shown in Irish time (GMT) · synced with Dayse's calendar</p>
+          </div>
+          <div style="background: #FDF0F2; border-radius: 28px; padding: 32px; display: flex; flex-direction: column; gap: 14px">
+            <h2 style="margin: 0; font-family: 'Playfair Display', serif; font-weight: 500; font-size: 22px; color: #9C3F58">Your booking</h2>
+            <div style="display: flex; justify-content: space-between"><span>Service</span><strong>Immediate postpartum visit</strong></div>
+            <div style="display: flex; justify-content: space-between"><span>Date</span><strong>{{dayLabel}}</strong></div>
+            <div style="display: flex; justify-content: space-between"><span>Time</span><strong>{{time}}</strong></div>
+            <div style="display: flex; justify-content: space-between; padding-top: 12px; border-top: 1px dashed #E8BFC8"><span>Total</span><strong style="font-family: 'Playfair Display', serif; font-size: 22px; color: #0A6B63">€[PRICE]</strong></div>
+            <button type="button" style="margin-top: 8px; border: 0; background: #0A6B63; color: #fff; font-family: 'Quicksand', sans-serif; font-weight: 600; font-size: 17px; padding: 16px; border-radius: 999px; cursor: pointer">Continue</button>
+            <p style="margin: 0; font-size: 13px; color: #6B5560; text-align: center">Online payment coming soon — pay at your session for now.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Locked state reference -->
+      <div style="display: flex; gap: 20px; align-items: center; flex-wrap: wrap; border: 2px dashed #E8BFC8; border-radius: 24px; padding: 24px 28px; background: rgba(255,255,255,.6)">
+        <span style="width: 56px; height: 56px; border-radius: 50%; background: #FDE6EA; display: grid; place-items: center; flex: none"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#9C3F58" stroke-width="1.8" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+        <div style="flex: 1 1 400px"><strong style="font-size: 17px">Not signed in? (visitor state)</strong><p style="margin: 4px 0 0; line-height: 1.5; color: #4A5E5B">The calendar stays hidden and visitors are sent to Log in / Create account, then returned here.</p></div>
+        <a href="Login.dc.html" style="text-decoration: none; background: #0A6B63; color: #fff; font-family: 'Quicksand', sans-serif; font-weight: 600; padding: 14px 24px; border-radius: 999px">Log in to book</a>
+      </div>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1250}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { day: 14, time: '10:00' }; }
+  renderVals() {
+    const { day, time } = this.state;
+    const days = [];
+    for (let i = 0; i < 4; i++) days.push({ n: '', blank: true, sel: false, avail: false, off: false, label: '' });
+    for (let n = 1; n <= 31; n++) {
+      const dow = (n + 3) % 7; // 0 = Mon (1 Jan 2027 is a Friday)
+      const closed = dow >= 5 || n < 5 || n === 19 || n === 26;
+      const sel = n === day;
+      days.push({ n, blank: false, sel, off: !sel && closed, avail: !sel && !closed, label: n + ' January', pick: () => this.setState({ day: n }) });
+    }
+    const times = ['09:00', '10:00', '11:30', '13:00', '14:30', '16:00'];
+    const slots = times.map((t, i) => {
+      const sel = t === time, off = !sel && i === 3;
+      return { time: t, sel, off, avail: !sel && !off, pick: () => this.setState({ time: t }) };
+    });
+    const dows = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+    return { days, slots, time, dayLabel: dows[(day + 3) % 7] + ' ' + day + ' Jan' };
+  }
+}
+</script>
+</body>
+</html>

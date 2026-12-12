@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Biomama Care — Home</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&amp;family=Quicksand:wght@400;500;600&amp;family=Nunito+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FAF6EE}
+a{color:#0A6B63}a:hover{color:#06504A}
+.btn{transition:transform .25s ease, box-shadow .25s ease}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(10,107,99,.18)}
+.card{transition:transform .3s ease, box-shadow .3s ease}
+.card:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(184,80,106,.12)}
+.wa{animation:pulse 2.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(10,107,99,.35)}50%{box-shadow:0 0 0 14px rgba(10,107,99,0)}}
+.deco{mix-blend-mode:multiply;pointer-events:none}
+</style>
+</helmet>
+<div style="width: 100%; min-height: 4700px; background: #FAF6EE; font-family: 'Nunito Sans', sans-serif; color: #23413E; position: relative; overflow: hidden">
+
+  <!-- Header -->
+  <header style="position: relative; z-index: 3; background: #FAF6EE; border-bottom: 1px solid #EBD9D6">
+    <div style="max-width: 1200px; margin: 0 auto; padding: 16px 24px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap">
+      <a href="Main.dc.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none">
+        <img src="../assets/logo-mark.png" alt="" class="deco" style="width: 64px; height: 54px; object-fit: contain">
+        <div style="display: flex; flex-direction: column; line-height: 1">
+          <span style="font-family: 'Playfair Display', serif; font-weight: 600; font-size: 24px; color: #0A6B63">Biomama Care</span>
+          <span style="font-family: 'Quicksand', sans-serif; font-size: 14px; letter-spacing: .12em; color: #B8506A; margin-top: 4px">Dayse Morales</span>
+        </div>
+      </a>
+      <nav aria-label="Main" style="display: flex; gap: 28px; flex: 1; justify-content: center; flex-wrap: wrap; font-family: 'Quicksand', sans-serif; font-weight: 600; font-size: 15px">
+        <a href="Main.dc.html" style="text-decoration: none; color: #0A6B63; border-bottom: 2px solid #FBC5CF; padding-bottom: 4px">{{t.nav1}}</a>
+        <a href="#about" style="text-decoration: none; color: #23413E">{{t.nav2}}</a>
+        <a href="Services.dc.html" style="text-decoration: none; color: #23413E">{{t.nav3}}</a>
+        <a href="Booking.dc.html" style="text-decoration: none; color: #23413E">{{t.nav4}}</a>
+        <a href="#contact" style="text-decoration: none; color: #23413E">{{t.nav5}}</a>
+      </nav>
+      <div role="group" aria-label="Language" style="display: flex; border: 1px solid #D9C8C4; border-radius: 999px; padding: 3px; font-family: 'Quicksand', sans-serif; font-weight: 600; font-size: 13px">
+        <button type="button" onClick="{{setEn}}" aria-pressed="{{isEn}}" style="{{enStyle}}">EN</button>
+        <button type="button" onClick="{{setPt}}" aria-pressed="{{isPt}}" style="{{ptStyle}}">PT</button>
+      </div>
+      <a href="Login.dc.html" class="btn" style="text-decoration: none; font-family: 'Quicksand', sans-serif; font-weight: 600; font-size: 15px; color: #0A6B63; border: 1.5px solid #0A6B63; border-radius: 999px; padding: 10px 20px">{{t.login}}</a>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section style="position: relative; padding: 72px 24px 96px">
+    <img src="../assets/flower-tr.png" alt="" class="deco" style="position: absolute; right: -20px; top: -10px; width: 300px">
+    <img src="../assets/flower-tl.png" alt="" class="deco" style="position: absolute; left: -60px; bottom: -80px; width: 300px; opacity: .8">
+    <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 48px; position: relative">
+      <div style="flex: 1 1 460px; display: flex; flex-direction: column; gap: 24px">
+        <div style="display: flex; align-items: center; gap: 12px; font-family: 'Quicksand', sans-serif; font-weight: 600; font-size: 13px; letter-spacing: .24em; text-transform: uppercase; color: #0A6B63">
+          <span style="width: 40px; height: 1px; background: #B8506A"></span>{{t.eyebrow}}
+        </div>
+        <h1 style="margin: 0; font-family: 'Playfair Display', serif; font-weight: 500; font-size: 56px; line-height: 1.1; color: #0A6B63">{{t.h1a}} <em style="color: #B8506A">{{t.h1b}}</em></h1>
+        <p style="margin: 0; font-size: 19px; line-height: 1.6; max-width: 540px">{{t.heroP}}</p>
+        <div style="display: flex; gap: 16px; flex-wrap: wrap; align-items: center">
+          <a href="Booking.dc.html" class="btn" style="display: inline-flex; align-items: center; gap: 10px; text-decoration: none; background: #0A6B63; color: #fff; font-family: 'Quicksand', sans-serif; font-weight: 600; font-size: 17px; padding: 16px 28px; border-radius: 999px">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>{{t.cta1}}</a>
+          <a href="Services.dc.html" class="btn" style="text-decoration: none; color: #0A6B63; font-family: 'Quicksand', sans-serif; font-weight: 600; font-size: 17px; padding: 16px 24px; border-radius: 999px; background: #FDE6EA">{{t.cta2}}</a>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px; font-size: 14px; color: #4A5E5B">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B8506A" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>{{t.heroNote}}
+        </div>
+      </div>
+      <div style="flex: 1 1 460px; display: flex; justify-content: center; position: relative">
+        <div style="position: absolute; inset: 40px 30px; border-radius: 50%; background: radial-gradient(circle, #FDE6EA 0%, rgba(158,211,199,.35) 55%, rgba(250,246,238,0) 72%)"></div>
+        <img src="../assets/logo-mark.png" alt="Watercolour illustration of a mother holding her baby surrounded by hibiscus flowers" class="deco" style="width: 100%; max-width: 540px; position: relative">
+      </div>
+    </div>
+  </section>
+
+  <!-- Hibiscus / philosophy -->
+  <section style="padding: 96px 24px; background: #FFFDF9; border-top: 1px solid #F1E3DF; border-bottom: 1px solid #F1E3DF; position: relative; overflow: hidden">
+    <img src="../assets/flower-br.png" alt="" class="deco" style="position: absolute; right: -60px; bottom: -60px; width: 320px; opacity: .55">
+    <div style="max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; text-align: center; align-items: center; position: relative">
+      <span style="font-family: 'Quicksand', sans-serif; font-weight: 600; font-size: 13px; letter-spacing: .28em; text-transform: uppercase; color: #B8506A">{{t.hibEyebrow}}</span>
+      <h2 style="margin: 0; font-family: 'Playfair Display', serif; font-weight: 500; font-size: 44px; line-height: 1.15; color: #0A6B63">{{t.hibTitle}}</h2>
+      <p style="margin: 0; font-size: 18px; line-height: 1.75; max-width: 760px">{{t.hibP1}}</p>
+      <p style="margin: 0; font-size: 18px; line-height: 1.75; max-width: 760px">{{t.hibP2}}</p>
+      <p style="margin: 8px 0 0; font-family: 'Playfair Display', serif; font-style: italic; font-size: 24px; color: #B8506A">{{t.slogan}}</p>
+    </div>
+  </section>
+
+  <!-- Five petals / five pillars -->
+  <section style="padding: 96px 24px">
+    <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 48px">
+      <div style="text-align: center; display: flex; flex-direction: column; gap: 14px; align-items: center">
+        <span style="font-family: 'Quicksand', sans-serif; font-weight: 600; font-size: 13px; letter-spacing: .28em; text-transform: uppercase; color: #B8506A">{{t.pilEyebrow}}</span>
+        <h2 style="margin: 0; font-family: 'Playfair Display', serif; font-weight: 500; font-size: 44px; color: #0A6B63">{{t.pilTitle}}</h2>
+        <p style="margin: 0; font-size: 17px; line-height: 1.6; max-width: 680px">{{t.pilP}}</p>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 20px">
+        <sc-for list="{{pillars}}" as="p" hint-placeholder-count="5">
+          <article class="card" style="background: #fff; border: 1px solid #F1E3DF; border-radius: 28px; padding: 28px 24px; display: flex; flex-direction: column; gap: 14px; align-items: flex-start">
+            <span style="width: 52px; height: 52px; border-radius: 50% 50% 50% 8px; background: {{p.color}}; border: 1px solid rgba(10,107,99,.15)"></span>
+            <h3 style="margin: 0; font-family: 'Playfair Display', serif; font-weight: 500; font-size: 24px; color: #0A6B63">{{p.name}}</h3>
+            <span style="font-family: 'Quicksand', sans-serif; font-size: 13px; letter-spacing: .08em; color: #9C3F58; font-weight: 600">{{p.sub}}</span>
+            <p style="margin: 0; line-height: 1.55; color: #4A5E5B; font-size: 15px">{{p.text}}</p>
+          </article>
+        </sc-for>
+      </div>
+    </div>
+  </section>
+
+  <!-- About Dayse -->
+  <section id="about" style="padding: 96px 24px; background: #EAF5F1">
+    <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 56px; align-items: center">
+      <div style="flex: 1 1 360px; display: flex; justify-content: center">
+        <div data-picture-slot style="width: 100%; max-width: 420px; aspect-ratio: 4 / 5; border-radius: 200px 200px 28px 28px; background: #FDE6EA; display: grid; place-items: center; color: #9C3F58; font-size: 15px">Photo of Dayse Morales</div>
+      </div>
+      <div style="flex: 1.4 1 480px; display: flex; flex-direction: column; gap: 18px">
+        <span style="font-family: 'Quicksand', sans-serif; font-weight: 600; font-size: 13px; letter-spacing: .28em; text-transform: uppercase; color: #B8506A">{{t.aboutEyebrow}}</span>
+        <h2 style="margin: 0; font-family: 'Playfair Display', serif; font-weight: 500; font-size: 40px; line-height: 1.15; color: #0A6B63">{{t.aboutTitle}}</h2>
+        <p style="margin: 0; font-size: 17px; line-height: 1.7">{{t.about1}}</p>
+        <p style="margin: 0; font-size: 17px; line-height: 1.7">{{t.about2}}</p>
+        <p style="margin: 0; font-size: 17px; line-height: 1.7">{{t.about3}}</p>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px">
+          <sc-for list="{{badges}}" as="b" hint-placeholder-count="4">
+            <span style="background: #fff; border: 1px solid #CFE9E2; color: #0A6B63; font-family: 'Quicksand', sans-serif; font-weight: 600; font-size: 14px; padding: 8px 16px; border-radius: 999px">{{b}}</span>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Journey -->
+  <section style="padding: 96px 24px">
+    <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 48px">
+      <div style="text-align: center; display: flex; flex-direction: column; gap: 14px; align-items: center">
+        <span style="font-family: 'Quicksand', sans-serif; font-weight: 600; font-size: 13px; letter-spacing: .28em; text-transform: uppercase; color: #B8506A">{{t.jEyebrow}}</span>
+        <h2 style="margin: 0; font-family: 'Playfair Display', serif; font-weight: 500; font-size: 44px; color: #0A6B63">{{t.jTitle}}</h2>
+        <p style="margin: 0; font-size: 17px; line-height: 1.7; max-width: 720px">{{t.jIntro}}</p>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 28px">
+        <sc-for list="{{journey}}" as="j" hint-placeholder-count="3">
+          <article class="card" style="background: {{j.bg}}; border-radius: 28px; padding: 36px; display: flex; flex-direction: column; gap: 14px">
+            <span style="font-family: 'Playfair Display', serif; font-size: 40px; color: {{j.fg}}">{{j.n}}</span>
+            <h3 style="margin: 0; font-family: 'Playfair Display', serif; font-weight: 500; font-size: 26px">{{j.title}}</h3>
+            <p style="margin: 0; line-height: 1.65; color: #35504D">{{j.text}}</p>
+          </article>
+        </sc-for>
+      </div>
+      <p style="margin: 0; text-align: center; font-family: 'Playfair Display', serif; font-style: italic; font-size: 22px; color: #0A6B63; max-width: 800px; align-self: center; line-height: 1.5">{{t.jClose}}</p>
+    </div>
+  </section>
+
+  <!-- Benefits -->
+  <section style="padding: 96px 24px; background: #FFFDF9; border-top: 1px solid #F1E3DF; border-bottom: 1px solid #F1E3DF">
+    <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 48px">
+      <div style="text-align: center; display: flex; flex-direction: column; gap: 14px; align-items: center">
+        <span style="font-family: 'Quicksand', sans-serif; font-weight: 600; font-size: 13px; letter-spacing: .28em; text-transform: uppercase; color: #B8506A">{{t.bEyebrow}}</span>
+        <h2 style="margin: 0; font-family: 'Playfair Display', serif; font-weight: 500; font-size: 44px; color: #0A6B63">{{t.bTitle}}</h2>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 32px">
+        <div class="card" style="background: #FDF0F2; border-radius: 28px; padding: 40px; display: flex; flex-direction: column; gap: 20px">
+          <h3 style="margin: 0; font-family: 'Playfair Display', serif; font-weight: 500; font-size: 30px; color: #9C3F58">{{t.bMum}}</h3>
+          <sc-for list="{{mum}}" as="m" hint-placeholder-count="3">
+            <div style="display: flex; gap: 14px"><span style="flex: none; width: 12px; height: 12px; margin-top: 7px; border-radius: 50% 50% 50% 2px; background: #F8C5CF"></span><div><strong style="font-size: 17px">{{m.h}}</strong><p style="margin: 4px 0 0; line-height: 1.55">{{m.p}}</p></div></div>
+          </sc-for>
+        </div>
+        <div class="card" style="background: #EAF5F1; border-radius: 28px; padding: 40px; display: flex; flex-direction: column; gap: 20px">
+          <h3 style="margin: 0; font-family: 'Playfair Display', serif; font-weight: 500; font-size: 30px; color: #0A6B63">{{t.bBaby}}</h3>
+          <sc-for list="{{baby}}" as="m" hint-placeholder-count="3">
+            <div style="display: flex; gap: 14px"><span style="flex: none; width: 12px; height: 12px; margin-top: 7px; border-radius: 50% 50% 50% 2px; background: #9ED3C7"></span><div><strong style="font-size: 17px">{{m.h}}</strong><p style="margin: 4px 0 0; line-height: 1.55">{{m.p}}</p></div></div>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Booking steps -->
+  <section style="padding: 80px 24px; background: #0A6B63; color: #fff">
+    <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 40px">
+      <h2 style="margin: 0; text-align: center; font-family: 'Playfair Display', serif; font-weight: 500; font-size: 40px">{{t.stepsTitle}}</h2>
+      <ol style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px">
+        <sc-for list="{{steps}}" as="s" hint-placeholder-count="4">
+          <li style="display: flex; flex-direction: column; gap: 10px; padding: 24px; border-radius: 20px; background: rgba(255,255,255,.08)"><span style="font-family: 'Playfair Display', serif; font-size: 36px; color: #FBC5CF">{{s.n}}</span><strong style="font-size: 18px">{{s.h}}</strong><span style="line-height: 1.5; color: #D6ECE7">{{s.p}}</span></li>
+        </sc-for>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Instagram -->
+  <section style="padding: 96px 24px">
+    <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 32px">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap">
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <span style="font-family: 'Quicksand', sans-serif; font-weight: 600; font-size: 13px; letter-spacing: .28em; text-transform: uppercase; color: #B8506A">{{t.igEyebrow}}</span>
+          <h2 style="margin: 0; font-family: 'Playfair Display', serif; font-weight: 500; font-size: 40px; color: #0A6B63">@[INSTAGRAM HANDLE]</h2>
+        </div>
+        <a href="#instagram" class="btn" style="display: inline-flex; align-items: center; gap: 10px; text-decoration: none; border: 1.5px solid #B8506A; color: #9C3F58; font-family: 'Quicksand', sans-serif; font-weight: 600; padding: 12px 22px; border-radius: 999px">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></svg>{{t.igBtn}}</a>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px">
+        <div data-picture-slot style="width: 100%; aspect-ratio: 1 / 1; border-radius: 20px; background: #FDE6EA; display: grid; place-items: center; color: #9C3F58; font-size: 14px">Instagram</div>
+        <div data-picture-slot style="width: 100%; aspect-ratio: 1 / 1; border-radius: 20px; background: #E3F2EE; display: grid; place-items: center; color: #0A6B63; font-size: 14px">Instagram</div>
+        <div data-picture-slot style="width: 100%; aspect-ratio: 1 / 1; border-radius: 20px; background: #EEF3EC; display: grid; place-items: center; color: #4F6B4A; font-size: 14px">Instagram</div>
+        <div data-picture-slot style="width: 100%; aspect-ratio: 1 / 1; border-radius: 20px; background: #FDE6EA; display: grid; place-items: center; color: #9C3F58; font-size: 14px">Instagram</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer id="contact" style="position: relative; background: #F4ECE4; padding: 64px 24px 40px; overflow: hidden">
+    <img src="../assets/flower-br.png" alt="" class="deco" style="position: absolute; right: -30px; bottom: -40px; width: 300px; opacity: .9">
+    <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 48px; position: relative">
+      <div style="flex: 1 1 280px; display: flex; flex-direction: column; gap: 12px">
+        <span style="font-family: 'Playfair Display', serif; font-weight: 600; font-size: 28px; color: #0A6B63">Biomama Care</span>
+        <span style="font-family: 'Quicksand', sans-serif; letter-spacing: .1em; color: #9C3F58">Dayse Morales · Breastfeeding Counsellor</span>
+        <p style="margin: 0; line-height: 1.6; max-width: 340px">{{t.footP}}</p>
+        <p style="margin: 0; font-family: 'Playfair Display', serif; font-style: italic; color: #0A6B63">{{t.slogan2}}</p>
+      </div>
+      <div style="flex: 1 1 200px; display: flex; flex-direction: column; gap: 10px">
+        <strong>{{t.talk}}</strong>
+        <a href="#whatsapp">WhatsApp: [NUMBER]</a>
+        <a href="#instagram">Instagram: @[HANDLE]</a>
+        <a href="#email">[EMAIL]</a>
+      </div>
+      <div style="flex: 1 1 200px; display: flex; flex-direction: column; gap: 10px">
+        <strong>{{t.legal}}</strong>
+        <a href="#privacy">{{t.privacy}}</a>
+        <a href="#cookies">{{t.cookies}}</a>
+        <a href="#terms">{{t.terms}}</a>
+      </div>
+    </div>
+    <p style="max-width: 1200px; margin: 48px auto 0; font-size: 13px; color: #4A5E5B; position: relative">© 2026 Biomama Care. {{t.disclaimer}}</p>
+  </footer>
+
+  <a href="#whatsapp" class="wa" aria-label="WhatsApp" style="position: fixed; right: 28px; bottom: 28px; z-index: 10; display: flex; align-items: center; gap: 10px; text-decoration: none; background: #0A6B63; color: #fff; font-family: 'Quicksand', sans-serif; font-weight: 600; padding: 14px 22px 14px 16px; border-radius: 999px">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 0 1-1.8-1.8l.8-1-1-2z"/></svg>
+    {{t.wa}}
+  </a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":4700}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { lang: 'en' }; }
+  renderVals() {
+    const lang = this.state.lang;
+    const T = {
+      en: {
+        nav1: 'Home', nav2: 'About', nav3: 'Services', nav4: 'Book', nav5: 'Contact', login: 'Log in',
+        eyebrow: 'Breastfeeding Counsellor · Dublin',
+        h1a: 'Nurturing mothers,', h1b: 'helping them bloom.',
+        heroP: 'Evidence-based, compassionate breastfeeding support — from pregnancy through the whole postpartum journey, in person in Dublin.',
+        cta1: 'Book a consultation', cta2: 'View services & prices',
+        heroNote: 'Booking is available to registered clients — signing up takes a minute.',
+        hibEyebrow: 'The hibiscus', hibTitle: 'The essence of blooming motherhood',
+        hibP1: 'In Biomama Care’s identity, the hibiscus stands for the beauty, strength and delicacy of women on their journey through motherhood. It is a real motherhood that does not need to be perfect to be beautiful: every woman blooms in her own time.',
+        hibP2: 'It also carries the affectionate memory of our Brazilian roots, building a bridge between Brazil and Ireland and reaffirming a multicultural, human and evidence-based approach to care.',
+        slogan: 'Five petals. Five pillars. One purpose.',
+        pilEyebrow: 'Our foundations', pilTitle: 'Five petals, five pillars',
+        pilP: 'We do not believe in a perfect motherhood, but in one that is possible, conscious, individual and supported.',
+        aboutEyebrow: 'About', aboutTitle: 'Hello, I’m Dayse Morales — nurse, specialist, master’s graduate and immigrant mum.',
+        about1: 'I have been a nurse since 2010, specialised in Dermatology (Unifesp) with a Master’s in Conflict Resolution. This path shaped how I care: technical rigour, up-to-date evidence, sensitivity to skin health and active listening that welcomes emotions and brings lightness to family transitions.',
+        about2: 'I have lived in Dublin since 2017. I know first-hand what it means to build a life far from family, with another language and another health system, and to miss care that respects our way of feeling and existing.',
+        about3: 'From science, evidence, the immigrant experience and humanity, Biomama Care was born: to accompany you from pre-birth to the postpartum period, in breastfeeding and in your baby’s first care, with in-person appointments in Dublin.',
+        jEyebrow: 'Breastfeeding consultancy', jTitle: 'Beside you at every stage',
+        jIntro: 'Breastfeeding is a unique journey, full of discoveries, love and often challenges. My purpose is to walk beside you so it is lived with more lightness, safety and welcome — respecting your story, your body and your baby’s time.',
+        j1: 'Before birth', j1t: 'I prepare you and your support network with safe, judgement-free information. Together we align expectations and build confidence before baby arrives.',
+        j2: 'Immediate postpartum', j2t: 'I am present at your first moments together, offering practical, gentle help with latch, comfort and early adjustments, when everything is still new.',
+        j3: 'Throughout the postpartum', j3t: 'I stay close for your questions, tired days, growth spurts and routine changes — so you never have to go through it alone.',
+        jClose: 'More than teaching technique, my work is to offer listening, presence and care, so you feel supported and safe at every stage.',
+        bEyebrow: 'Why it matters', bTitle: 'Benefits for body and mind', bMum: 'For mum', bBaby: 'For baby',
+        mum: [['Emotional wellbeing', 'Feeding releases oxytocin, supporting bonding and calm.'], ['Long-term health', 'Linked to a lower risk of breast and ovarian cancer and type 2 diabetes.'], ['Confidence & rest', 'Clear guidance on latch and positioning eases pain and worry.']],
+        baby: [['Natural immunity', 'Breast milk carries antibodies that help protect against infections.'], ['Gentle digestion', 'Easy to digest and adapts to your baby’s needs as they grow.'], ['Comfort & closeness', 'Skin-to-skin contact helps regulate temperature, heartbeat and sleep.']],
+        stepsTitle: 'Booking in four calm steps',
+        steps: [['Create your account', 'Secure sign-up with your email.'], ['Choose a service', 'Pick the support you need.'], ['Pick a time', 'Live slots from Dayse’s diary.'], ['You’re booked', 'Confirmation by email and app.']],
+        igEyebrow: 'Follow along', igBtn: 'Follow on Instagram',
+        footP: 'Supporting families in Dublin, in English and Portuguese.', slogan2: 'Nurturing those who nurture life.',
+        talk: 'Talk to us', legal: 'Legal', privacy: 'Privacy policy (GDPR)', cookies: 'Cookie settings', terms: 'Terms of booking',
+        disclaimer: 'Information on this site does not replace advice from your GP or midwife.', wa: 'Need help? WhatsApp',
+        badges: ['Nurse since 2010', 'Dermatology — Unifesp', 'MSc Conflict Resolution', 'Dublin since 2017'],
+        pillars: [['Compassion', 'Acolhimento', 'Active listening, empathy and a safe space free of judgement for the mother’s needs as well as the baby’s.', '#F8C5CF'], ['Evidence-based care', 'Ciência', 'Safe, individual, up-to-date guidance, within professional limits and working with other disciplines when needed.', '#0A6B63'], ['Empowerment', 'Autonomia', 'Health education and quality information so every woman makes informed decisions without pressure.', '#A9C2A3'], ['Connection', 'Conexão', 'The bond between mother, baby and family — and the support network, culture and emotions around them.', '#9ED3C7'], ['Respect', 'Respeito', 'Each woman’s story, culture, choices and pace — individual, inclusive, humane care.', '#FAF6EE']]
+      },
+      pt: {
+        nav1: 'Início', nav2: 'Sobre', nav3: 'Serviços', nav4: 'Agendar', nav5: 'Contato', login: 'Entrar',
+        eyebrow: 'Consultora de Amamentação · Dublin',
+        h1a: 'Cuidando de quem nutre a vida,', h1b: 'acolhendo quem floresce.',
+        heroP: 'Apoio à amamentação com acolhimento e evidências científicas — do pré-parto a todo o puerpério, com atendimento presencial em Dublin.',
+        cta1: 'Agende sua consulta', cta2: 'Ver serviços e valores',
+        heroNote: 'O agendamento é para clientes cadastradas — o cadastro leva um minuto.',
+        hibEyebrow: 'O hibisco', hibTitle: 'A essência do florescer materno',
+        hibP1: 'Na identidade da Biomama Care, o hibisco simboliza a beleza, a força e a delicadeza da mulher em sua jornada pela maternidade. Uma maternidade real, que não precisa ser perfeita para ser bela: cada mulher floresce em seu próprio tempo.',
+        hibP2: 'A flor também carrega a memória afetiva das nossas raízes brasileiras, criando uma ponte entre Brasil e Irlanda e reafirmando um cuidado multicultural, humano e baseado em evidências científicas.',
+        slogan: 'Cinco pétalas. Cinco pilares. Um propósito.',
+        pilEyebrow: 'Nossos fundamentos', pilTitle: 'Cinco pétalas, cinco pilares',
+        pilP: 'Não acreditamos em uma maternidade perfeita, mas em uma maternidade possível, consciente, individual e amparada.',
+        aboutEyebrow: 'Sobre', aboutTitle: 'Prazer, eu sou a Dayse Morales — enfermeira, especialista, mestre e mãe imigrante.',
+        about1: 'Sou enfermeira desde 2010, especializada em Dermatologia pela Unifesp e com Mestrado em Resolução de Conflitos. Essa trajetória moldou a forma como eu cuido: rigor técnico, evidências atualizadas, atenção à saúde da pele e uma ausculta ativa capaz de acolher emoções e trazer mais leveza às transições da família.',
+        about2: 'Moro em Dublin desde 2017. Sei na pele o que significa construir uma vida longe da família, lidar com outro idioma e outro sistema de saúde e sentir falta de um acolhimento que respeite o nosso jeito de sentir, cuidar e existir.',
+        about3: 'Dessa união entre ciência, evidências, vivência imigrante e humanidade nasceu a Biomama Care: para acompanhar você do pré-parto ao puerpério, na amamentação e nos primeiros cuidados com o bebê, com atendimento presencial em Dublin.',
+        jEyebrow: 'Consultoria de amamentação', jTitle: 'Ao seu lado em cada etapa',
+        jIntro: 'Amamentar é uma jornada única, cheia de descobertas, amor e, muitas vezes, desafios. Meu propósito é caminhar ao seu lado para que o processo seja vivido com mais leveza, segurança e acolhimento — respeitando a sua história, o seu corpo e o tempo do seu bebê.',
+        j1: 'No pré-parto', j1t: 'Preparo você e sua rede de apoio com informação segura e sem julgamentos. Juntas, alinhamos expectativas e construímos confiança antes mesmo da chegada do bebê.',
+        j2: 'No pós-parto imediato', j2t: 'Estou presente nos primeiros encontros entre vocês, com suporte prático e gentil na pega, no conforto e nos ajustes iniciais, quando tudo ainda é muito novo.',
+        j3: 'Ao longo do puerpério', j3t: 'Sigo por perto para acolher suas dúvidas, os dias de cansaço, os saltos de desenvolvimento e as transições da rotina, para que você nunca passe por isso sozinha.',
+        jClose: 'Mais do que orientar técnicas, meu trabalho é oferecer escuta, presença e cuidado para que você se sinta amparada e segura em cada etapa.',
+        bEyebrow: 'Por que importa', bTitle: 'Benefícios para o corpo e a mente', bMum: 'Para a mamãe', bBaby: 'Para o bebê',
+        mum: [['Bem-estar emocional', 'A amamentação libera ocitocina, que favorece o vínculo e a calma.'], ['Saúde a longo prazo', 'Associada a menor risco de câncer de mama e ovário e de diabetes tipo 2.'], ['Confiança e descanso', 'Orientação clara sobre pega e posição reduz dor e preocupação.']],
+        baby: [['Imunidade natural', 'O leite materno tem anticorpos que ajudam a proteger contra infecções.'], ['Digestão suave', 'É de fácil digestão e se adapta às necessidades do bebê conforme ele cresce.'], ['Conforto e proximidade', 'O contato pele a pele ajuda a regular temperatura, batimentos e sono.']],
+        stepsTitle: 'Agende em quatro passos tranquilos',
+        steps: [['Crie sua conta', 'Cadastro seguro com seu e-mail.'], ['Escolha o serviço', 'Selecione o apoio de que precisa.'], ['Escolha o horário', 'Horários em tempo real da agenda da Dayse.'], ['Pronto!', 'Confirmação por e-mail e no app.']],
+        igEyebrow: 'Acompanhe', igBtn: 'Seguir no Instagram',
+        footP: 'Apoiando famílias em Dublin, em inglês e português.', slogan2: 'Cuidando de quem nutre a vida.',
+        talk: 'Fale conosco', legal: 'Legal', privacy: 'Política de privacidade (GDPR)', cookies: 'Cookies', terms: 'Termos de agendamento',
+        disclaimer: 'As informações deste site não substituem a orientação do seu médico ou enfermeira obstetra.', wa: 'Precisa de ajuda? WhatsApp',
+        badges: ['Enfermeira desde 2010', 'Dermatologia — Unifesp', 'Mestrado em Resolução de Conflitos', 'Em Dublin desde 2017'],
+        pillars: [['Acolhimento', 'Compassion', 'Escuta ativa, empatia e um ambiente seguro e sem julgamentos para as necessidades da mulher e do bebê.', '#F8C5CF'], ['Ciência', 'Evidence-based care', 'Orientação segura, individualizada e atualizada, respeitando limites profissionais e a atuação multidisciplinar.', '#0A6B63'], ['Autonomia', 'Empowerment', 'Educação em saúde e informação de qualidade para decisões conscientes, sem imposições ou pressões.', '#A9C2A3'], ['Conexão', 'Connection', 'O vínculo entre mãe, bebê e família, e a rede de apoio, a cultura e as emoções ao redor.', '#9ED3C7'], ['Respeito', 'Respect', 'A história, a cultura, as escolhas e o tempo de cada mulher — cuidado individual, inclusivo e humanizado.', '#FAF6EE']]
+      }
+    };
+    const t = T[lang];
+    const on = 'border: 0; border-radius: 999px; padding: 8px 14px; background: #0A6B63; color: #fff; font: inherit; cursor: pointer; min-height: 36px';
+    const off = 'border: 0; border-radius: 999px; padding: 8px 14px; background: transparent; color: #23413E; font: inherit; cursor: pointer; min-height: 36px';
+    const jb = [['#FDF0F2', '#B8506A'], ['#EAF5F1', '#0A6B63'], ['#EEF3EC', '#4F6B4A']];
+    return {
+      t,
+      isEn: lang === 'en', isPt: lang === 'pt',
+      enStyle: lang === 'en' ? on : off, ptStyle: lang === 'pt' ? on : off,
+      setEn: () => this.setState({ lang: 'en' }), setPt: () => this.setState({ lang: 'pt' }),
+      pillars: t.pillars.map(p => ({ name: p[0], sub: p[1], text: p[2], color: p[3] })),
+      badges: t.badges,
+      journey: [[t.j1, t.j1t], [t.j2, t.j2t], [t.j3, t.j3t]].map((j, i) => ({ n: '0' + (i + 1), title: j[0], text: j[1], bg: jb[i][0], fg: jb[i][1] })),
+      mum: t.mum.map(m => ({ h: m[0], p: m[1] })),
+      baby: t.baby.map(m => ({ h: m[0], p: m[1] })),
+      steps: t.steps.map((s, i) => ({ n: '0' + (i + 1), h: s[0], p: s[1] }))
+    };
+  }
+}
+</script>
+</body>
+</html>

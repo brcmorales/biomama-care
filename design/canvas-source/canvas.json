@@ -1,0 +1,89 @@
+{
+ "v": 3,
+ "attachments": {},
+ "boards": {
+  "Admin.dc.html": {
+   "expand": "fill",
+   "h": 1250,
+   "title": "05 · Painel do administrador",
+   "w": 1440,
+   "x": 1520,
+   "y": 5000
+  },
+  "App.dc.html": {
+   "h": 1040,
+   "title": "06 · Aplicativo (mobile)",
+   "w": 1440,
+   "x": 3040,
+   "y": 5000
+  },
+  "Booking.dc.html": {
+   "expand": "fill",
+   "h": 1250,
+   "title": "03 · Agendamento (só cadastradas)",
+   "w": 1440,
+   "x": 3040,
+   "y": 0
+  },
+  "Login.dc.html": {
+   "expand": "fill",
+   "h": 900,
+   "title": "04 · Login / Cadastro",
+   "w": 1440,
+   "x": 0,
+   "y": 5000
+  },
+  "Main.dc.html": {
+   "expand": "fill",
+   "h": 4700,
+   "title": "01 · Home (cliente)",
+   "w": 1440,
+   "x": 0,
+   "y": 0
+  },
+  "Services.dc.html": {
+   "expand": "fill",
+   "h": 1900,
+   "title": "02 · Serviços e valores",
+   "w": 1440,
+   "x": 1520,
+   "y": 0
+  }
+ },
+ "createdOnFiles": {
+  "at": "2026-12-11T14:30:00Z",
+  "v": 1
+ },
+ "designSystems": [],
+ "launch": {
+  "view": "canvas"
+ },
+ "notes": {
+  "t1": {
+   "kind": "title1",
+   "maxW": 4480,
+   "text": "Biomama Care — área da cliente",
+   "w": 240,
+   "x": 0,
+   "y": -300
+  },
+  "t2": {
+   "kind": "title1",
+   "maxW": 4480,
+   "text": "Acesso, administração e app",
+   "w": 240,
+   "x": 0,
+   "y": 4740
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Services.dc.html",
+  "Booking.dc.html",
+  "Login.dc.html",
+  "Admin.dc.html",
+  "App.dc.html"
+ ],
+ "pages": [],
+ "title": "Biomama Care — Esboço do site e app"
+}

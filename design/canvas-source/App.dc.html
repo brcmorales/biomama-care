@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Biomama Care — Mobile app</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&amp;family=Quicksand:wght@400;500;600&amp;family=Nunito+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4ECE4}
+.deco{mix-blend-mode:multiply;pointer-events:none}
+</style>
+</helmet>
+<div style="width: 1440px; height: 1040px; box-sizing: border-box; background: #F4ECE4; font-family: 'Nunito Sans', sans-serif; color: #23413E; display: flex; gap: 48px; justify-content: center; align-items: center">
+
+  <!-- Phone 1: Home -->
+  <div style="width: 390px; height: 844px; background: #FAF6EE; border-radius: 40px; border: 8px solid #23413E; overflow: hidden; position: relative; display: flex; flex-direction: column; box-sizing: content-box">
+    <div style="padding: 24px 24px 0; text-align: center"><img src="../assets/logo-mark.png" alt="" class="deco" style="width: 220px"><div style="font-family: 'Playfair Display', serif; font-weight: 600; font-size: 26px; color: #0A6B63">Biomama Care</div><div style="font-family: 'Quicksand', sans-serif; letter-spacing: .12em; color: #B8506A">Dayse Morales</div></div>
+    <div style="padding: 20px 24px; display: flex; flex-direction: column; gap: 14px">
+      <h1 style="margin: 0; font-family: 'Playfair Display', serif; font-weight: 500; font-size: 26px; color: #0A6B63">Hello, mama</h1>
+      <div style="background: #0A6B63; color: #fff; border-radius: 22px; padding: 18px"><div style="font-size: 13px; color: #FBC5CF">Next session</div><div style="font-family: 'Playfair Display', serif; font-size: 20px">Fri 14 Jan · 10:00</div><div style="font-size: 14px; color: #D6ECE7">Immediate postpartum visit</div></div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px">
+        <div style="background: #FDE6EA; border-radius: 20px; padding: 18px; font-weight: 700; color: #9C3F58">Book a session</div>
+        <div style="background: #EAF5F1; border-radius: 20px; padding: 18px; font-weight: 700; color: #0A6B63">Services</div>
+        <div style="background: #EEF3EC; border-radius: 20px; padding: 18px; font-weight: 700; color: #4F6B4A">Feeding tips</div>
+        <div style="background: #fff; border: 1px solid #F1E3DF; border-radius: 20px; padding: 18px; font-weight: 700">Instagram</div>
+      </div>
+    </div>
+    <img src="../assets/flower-br.png" alt="" class="deco" style="position: absolute; right: -50px; bottom: 60px; width: 220px; opacity: .8">
+    <button type="button" aria-label="WhatsApp" style="position: absolute; right: 18px; bottom: 96px; border: 0; background: #0A6B63; color: #fff; width: 56px; height: 56px; border-radius: 50%"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/></svg></button>
+    <nav aria-label="App" style="margin-top: auto; background: #fff; border-top: 1px solid #F1E3DF; display: flex; justify-content: space-around; padding: 12px 0 18px; font-size: 12px; font-weight: 700; position: relative"><span style="color: #0A6B63">Home</span><span style="color: #5B6F6C">Services</span><span style="color: #5B6F6C">Book</span><span style="color: #5B6F6C">Profile</span></nav>
+  </div>
+
+  <!-- Phone 2: Booking -->
+  <div style="width: 390px; height: 844px; background: #FAF6EE; border-radius: 40px; border: 8px solid #23413E; overflow: hidden; position: relative; display: flex; flex-direction: column; box-sizing: content-box">
+    <div style="padding: 32px 24px 0"><h1 style="margin: 0; font-family: 'Playfair Display', serif; font-weight: 500; font-size: 28px; color: #0A6B63">Pick a time</h1><p style="margin: 6px 0 0; color: #5B6F6C">Immediate postpartum visit · 90 min</p></div>
+    <div style="padding: 20px 24px; display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; gap: 8px">
+        <div style="flex: 1; text-align: center; padding: 12px 0; border-radius: 16px; background: #F1F9F6; border: 1px solid #CFE9E2; color: #0A6B63; font-weight: 700">Mon<br>10</div>
+        <div style="flex: 1; text-align: center; padding: 12px 0; border-radius: 16px; background: #0A6B63; color: #fff; font-weight: 700">Tue<br>11</div>
+        <div style="flex: 1; text-align: center; padding: 12px 0; border-radius: 16px; background: #F1F9F6; border: 1px solid #CFE9E2; color: #0A6B63; font-weight: 700">Wed<br>12</div>
+        <div style="flex: 1; text-align: center; padding: 12px 0; border-radius: 16px; background: #F3EEEA; color: #8F8782; font-weight: 700">Thu<br>13</div>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px">
+        <div style="text-align: center; padding: 14px 0; border-radius: 999px; border: 1px solid #CFE9E2; background: #fff; color: #0A6B63; font-weight: 700">09:00</div>
+        <div style="text-align: center; padding: 14px 0; border-radius: 999px; background: #0A6B63; color: #fff; font-weight: 700">10:00</div>
+        <div style="text-align: center; padding: 14px 0; border-radius: 999px; border: 1px solid #CFE9E2; background: #fff; color: #0A6B63; font-weight: 700">11:30</div>
+        <div style="text-align: center; padding: 14px 0; border-radius: 999px; border: 1px solid #CFE9E2; background: #fff; color: #0A6B63; font-weight: 700">14:30</div>
+        <div style="text-align: center; padding: 14px 0; border-radius: 999px; border: 1px solid #CFE9E2; background: #fff; color: #0A6B63; font-weight: 700">16:00</div>
+      </div>
+      <div style="background: #FDF0F2; border-radius: 20px; padding: 18px; display: flex; justify-content: space-between"><span>Total</span><strong style="color: #0A6B63">€[PRICE]</strong></div>
+      <div style="background: #0A6B63; color: #fff; text-align: center; padding: 16px; border-radius: 999px; font-weight: 700">Confirm booking</div>
+      <p style="margin: 0; font-size: 12px; text-align: center; color: #5B6F6C">Online payment coming soon</p>
+    </div>
+    <img src="../assets/flower-tl.png" alt="" class="deco" style="position: absolute; left: -60px; bottom: 50px; width: 200px; opacity: .8">
+    <nav aria-label="App" style="margin-top: auto; background: #fff; border-top: 1px solid #F1E3DF; display: flex; justify-content: space-around; padding: 12px 0 18px; font-size: 12px; font-weight: 700; position: relative"><span style="color: #5B6F6C">Home</span><span style="color: #5B6F6C">Services</span><span style="color: #0A6B63">Book</span><span style="color: #5B6F6C">Profile</span></nav>
+  </div>
+
+  <!-- Phone 3: Login -->
+  <div style="width: 390px; height: 844px; background: linear-gradient(170deg, #FDE6EA, #EAF5F1); border-radius: 40px; border: 8px solid #23413E; overflow: hidden; position: relative; display: flex; flex-direction: column; align-items: center; padding: 40px 28px; gap: 18px; box-sizing: content-box">
+    <img src="../assets/logo-mark.png" alt="" class="deco" style="width: 260px">
+    <h1 style="margin: 0; font-family: 'Playfair Display', serif; font-weight: 500; font-size: 28px; color: #0A6B63">Welcome</h1>
+    <div style="width: 100%; height: 52px; background: #fff; border-radius: 14px; box-sizing: border-box; padding: 16px; color: #5B6F6C">Email</div>
+    <div style="width: 100%; height: 52px; background: #fff; border-radius: 14px; box-sizing: border-box; padding: 16px; color: #5B6F6C">Password</div>
+    <div style="width: 100%; background: #0A6B63; color: #fff; text-align: center; padding: 16px; border-radius: 999px; font-weight: 700; box-sizing: border-box">Log in</div>
+    <div style="color: #9C3F58; font-weight: 700">Create account</div>
+    <div style="margin-top: auto; font-size: 12px; color: #4A5E5B">EN · PT</div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1040}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>
