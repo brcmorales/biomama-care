@@ -1,0 +1,147 @@
+{
+  "meta": {
+    "title": "Biomama Care — Consultora de Amamentação em Dublin",
+    "description": "Apoio à amamentação com acolhimento e evidências científicas, com a Dayse Morales, presencial em Dublin e online."
+  },
+  "nav": { "home": "Início", "about": "Sobre", "services": "Serviços", "book": "Agendar", "contact": "Contato", "login": "Entrar", "logout": "Sair", "register": "Criar conta", "language": "Idioma", "mainMenu": "Principal" },
+  "home": {
+    "eyebrow": "Consultora de Amamentação · Dublin",
+    "h1a": "Cuidando de quem nutre a vida,",
+    "h1b": "acolhendo quem floresce.",
+    "heroP": "Apoio à amamentação com acolhimento e evidências científicas — do pré-parto a todo o puerpério, com atendimento presencial em Dublin.",
+    "cta1": "Agende sua consulta",
+    "cta2": "Ver serviços e valores",
+    "heroNote": "O agendamento é para clientes cadastradas — o cadastro leva um minuto.",
+    "imageAlt": "Ilustração em aquarela de uma mãe com seu bebê cercada por flores de hibisco",
+    "hib": {
+      "eyebrow": "O hibisco",
+      "title": "A essência do florescer materno",
+      "p1": "Na identidade da Biomama Care, o hibisco simboliza a beleza, a força e a delicadeza da mulher em sua jornada pela maternidade. Uma maternidade real, que não precisa ser perfeita para ser bela: cada mulher floresce em seu próprio tempo.",
+      "p2": "A flor também carrega a memória afetiva das nossas raízes brasileiras, criando uma ponte entre Brasil e Irlanda e reafirmando um cuidado multicultural, humano e baseado em evidências científicas.",
+      "slogan": "Cinco pétalas. Cinco pilares. Um propósito."
+    },
+    "pil": {
+      "eyebrow": "Nossos fundamentos",
+      "title": "Cinco pétalas, cinco pilares",
+      "p": "Não acreditamos em uma maternidade perfeita, mas em uma maternidade possível, consciente, individual e amparada.",
+      "items": [
+        { "name": "Acolhimento", "sub": "Compassion", "text": "Escuta ativa, empatia e um ambiente seguro e sem julgamentos para as necessidades da mulher e do bebê." },
+        { "name": "Ciência", "sub": "Evidence-based care", "text": "Orientação segura, individualizada e atualizada, respeitando limites profissionais e a atuação multidisciplinar." },
+        { "name": "Autonomia", "sub": "Empowerment", "text": "Educação em saúde e informação de qualidade para decisões conscientes, sem imposições ou pressões." },
+        { "name": "Conexão", "sub": "Connection", "text": "O vínculo entre mãe, bebê e família, e a rede de apoio, a cultura e as emoções ao redor." },
+        { "name": "Respeito", "sub": "Respect", "text": "A história, a cultura, as escolhas e o tempo de cada mulher — cuidado individual, inclusivo e humanizado." }
+      ]
+    },
+    "about": {
+      "eyebrow": "Sobre",
+      "title": "Prazer, eu sou a Dayse Morales — enfermeira, especialista, mestre e mãe imigrante.",
+      "p1": "Sou enfermeira desde 2010, especializada em Dermatologia pela Unifesp e com Mestrado em Resolução de Conflitos. Essa trajetória moldou a forma como eu cuido: rigor técnico, evidências atualizadas, atenção à saúde da pele e uma ausculta ativa capaz de acolher emoções e trazer mais leveza às transições da família.",
+      "p2": "Moro em Dublin desde 2017. Sei na pele o que significa construir uma vida longe da família, lidar com outro idioma e outro sistema de saúde e sentir falta de um acolhimento que respeite o nosso jeito de sentir, cuidar e existir.",
+      "p3": "Dessa união entre ciência, evidências, vivência imigrante e humanidade nasceu a Biomama Care: para acompanhar você do pré-parto ao puerpério, na amamentação e nos primeiros cuidados com o bebê, com atendimento presencial em Dublin.",
+      "badges": ["Enfermeira desde 2010", "Dermatologia — Unifesp", "Mestrado em Resolução de Conflitos", "Em Dublin desde 2017"],
+      "photoAlt": "Foto da Dayse Morales"
+    },
+    "journey": {
+      "eyebrow": "Consultoria de amamentação",
+      "title": "Ao seu lado em cada etapa",
+      "intro": "Amamentar é uma jornada única, cheia de descobertas, amor e, muitas vezes, desafios. Meu propósito é caminhar ao seu lado para que o processo seja vivido com mais leveza, segurança e acolhimento — respeitando a sua história, o seu corpo e o tempo do seu bebê.",
+      "close": "Mais do que orientar técnicas, meu trabalho é oferecer escuta, presença e cuidado para que você se sinta amparada e segura em cada etapa.",
+      "items": [
+        { "title": "No pré-parto", "text": "Preparo você e sua rede de apoio com informação segura e sem julgamentos. Juntas, alinhamos expectativas e construímos confiança antes mesmo da chegada do bebê." },
+        { "title": "No pós-parto imediato", "text": "Estou presente nos primeiros encontros entre vocês, com suporte prático e gentil na pega, no conforto e nos ajustes iniciais, quando tudo ainda é muito novo." },
+        { "title": "Ao longo do puerpério", "text": "Sigo por perto para acolher suas dúvidas, os dias de cansaço, os saltos de desenvolvimento e as transições da rotina, para que você nunca passe por isso sozinha." }
+      ]
+    },
+    "benefits": {
+      "eyebrow": "Por que importa",
+      "title": "Benefícios para o corpo e a mente",
+      "mum": "Para a mamãe",
+      "baby": "Para o bebê",
+      "mumItems": [
+        { "h": "Bem-estar emocional", "p": "A amamentação libera ocitocina, que favorece o vínculo e a calma." },
+        { "h": "Saúde a longo prazo", "p": "Associada a menor risco de câncer de mama e ovário e de diabetes tipo 2." },
+        { "h": "Confiança e descanso", "p": "Orientação clara sobre pega e posição reduz dor e preocupação." }
+      ],
+      "babyItems": [
+        { "h": "Imunidade natural", "p": "O leite materno tem anticorpos que ajudam a proteger contra infecções." },
+        { "h": "Digestão suave", "p": "É de fácil digestão e se adapta às necessidades do bebê conforme ele cresce." },
+        { "h": "Conforto e proximidade", "p": "O contato pele a pele ajuda a regular temperatura, batimentos e sono." }
+      ]
+    },
+    "steps": {
+      "title": "Agende em quatro passos tranquilos",
+      "items": [
+        { "h": "Crie sua conta", "p": "Cadastro seguro com seu e-mail." },
+        { "h": "Escolha o serviço", "p": "Selecione o apoio de que precisa." },
+        { "h": "Escolha o horário", "p": "Horários em tempo real da agenda da Dayse." },
+        { "h": "Pronto!", "p": "Confirmação por e-mail e no app." }
+      ]
+    }
+  },
+  "services": {
+    "eyebrow": "Serviços e valores",
+    "title": "Escolha o apoio de que você precisa",
+    "subtitle": "Da gestação ao desmame — cada atendimento é personalizado para você e seu bebê.",
+    "priceOnRequest": "Valor sob consulta",
+    "bookThis": "Agendar",
+    "minutes": "{n} min",
+    "sessions": "{n} sessões",
+    "location": { "HOME": "domicílio", "CLINIC": "consultório", "ONLINE": "online" },
+    "category": { "PREGNANCY": "Gestação", "NEWBORN": "Recém-nascido", "ONLINE": "Online", "PACKAGE": "Pacote" },
+    "items": {
+      "prenatal": { "name": "Preparação pré-natal", "desc": "Posições, pega e as primeiras 72 horas — sinta-se preparada antes de o bebê chegar." },
+      "postpartum": { "name": "Visita de pós-parto imediato", "desc": "Apoio individual em casa, com observação de uma mamada completa e um plano por escrito." },
+      "clinic": { "name": "Consulta presencial", "desc": "Atendimento calmo e reservado para dúvidas sobre pega, dor ou produção de leite." },
+      "followup": { "name": "Acompanhamento online", "desc": "Revisão do progresso, ajuste do plano e respostas às novas dúvidas." },
+      "pumping": { "name": "Volta ao trabalho e ordenha", "desc": "Ordenha, armazenamento do leite e como manter a amamentação ao voltar a trabalhar." },
+      "package": { "name": "Pacote de cuidado completo", "desc": "Sessão pré-natal, visita de pós-parto e dois acompanhamentos — continuidade da gestação ao bebê." }
+    },
+    "helpEyebrow": "Não sabe por onde começar?",
+    "helpTitle": "Envie uma mensagem e a Dayse orienta você",
+    "helpText": "Uma conversa rápida ajuda a escolher a sessão certa — sem compromisso."
+  },
+  "auth": {
+    "loginTitle": "Que bom ver você de novo",
+    "loginIntro": "Entre para agendar e gerenciar seus atendimentos.",
+    "registerTitle": "Crie sua conta",
+    "registerIntro": "Clientes cadastradas podem agendar atendimentos com a Dayse.",
+    "fullName": "Nome completo",
+    "email": "E-mail",
+    "phone": "Telefone (opcional)",
+    "password": "Senha",
+    "passwordHint": "Pelo menos 12 caracteres. Uma frase curta é uma boa senha.",
+    "acceptPrivacy": "Li a Política de Privacidade e concordo com o tratamento dos meus dados para gerenciar meus agendamentos.",
+    "submitLogin": "Entrar",
+    "submitRegister": "Criar conta",
+    "noAccount": "Ainda não tem conta?",
+    "haveAccount": "Já tem cadastro?",
+    "secureNote": "Seus dados são criptografados e tratados conforme o GDPR.",
+    "errors": {
+      "invalid": "E-mail ou senha incorretos, ou a conta está temporariamente bloqueada.",
+      "validation": "Confira o formulário: nome, um e-mail válido e uma senha de pelo menos 12 caracteres.",
+      "emailTaken": "Este e-mail já está cadastrado. Tente entrar.",
+      "consent": "Aceite a Política de Privacidade para continuar."
+    }
+  },
+  "booking": {
+    "title": "Agende seu atendimento",
+    "hello": "Olá, {name}",
+    "intro": "Escolha o apoio de que você precisa. A disponibilidade em tempo real da agenda da Dayse é a próxima funcionalidade a ser conectada.",
+    "chooseService": "1 · Escolha um serviço",
+    "nextTitle": "2 · Data e horário",
+    "nextText": "O calendário aparecerá aqui quando for conectado ao Google Agenda da Dayse.",
+    "paymentNote": "Pagamento online em breve — por enquanto, pague no atendimento."
+  },
+  "footer": {
+    "about": "Apoiando famílias em Dublin, em inglês e português.",
+    "slogan": "Cuidando de quem nutre a vida.",
+    "talk": "Fale conosco",
+    "legal": "Legal",
+    "privacy": "Política de privacidade",
+    "cookies": "Configurações de cookies",
+    "terms": "Termos de agendamento",
+    "disclaimer": "As informações deste site não substituem a orientação do seu médico ou enfermeira obstetra."
+  },
+  "whatsapp": { "label": "Precisa de ajuda? WhatsApp" },
+  "instagram": { "eyebrow": "Acompanhe", "button": "Seguir no Instagram" }
+}

@@ -1,0 +1,42 @@
+import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { redirect } from '@/i18n/navigation';
+import { Link } from '@/i18n/navigation';
+import { SERVICES } from '@/lib/services';
+import { getSessionUser } from '@/lib/session';
+
+export default async function BookingPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+
+  // Booking is only for registered clients: everyone else is sent to log in.
+  const user = await getSessionUser();
+  if (!user) redirect({ href: { pathname: '/login', query: { next: '/booking' } }, locale });
+
+  const t = await getTranslations('booking');
+  const ts = await getTranslations('services');
+
+  return (
+    <section className="section">
+      <div className="wrap">
+        <p className="eyebrow">{t('hello', { name: user!.fullName })}</p>
+        <h1>{t('title')}</h1>
+        <p className="lead">{t('intro')}</p>
+        <h2 style={{ fontSize: '1.4rem', marginTop: '2rem' }}>{t('chooseService')}</h2>
+        <div className="grid cols-3">
+          {SERVICES.map((s) => (
+            <article className="card" key={s.id}>
+              <h3>{ts(`items.${s.id}.name`)}</h3>
+              <p>{ts(`items.${s.id}.desc`)}</p>
+            </article>
+          ))}
+        </div>
+        <div className="card" style={{ marginTop: '2rem' }}>
+          <h2 style={{ fontSize: '1.4rem' }}>{t('nextTitle')}</h2>
+          <p>{t('nextText')}</p>
+          <p className="note">{t('paymentNote')}</p>
+        </div>
+        <p style={{ marginTop: '1rem' }}><Link href="/services">{ts('eyebrow')}</Link></p>
+      </div>
+    </section>
+  );
+}

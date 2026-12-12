@@ -51,3 +51,8 @@ Fontes do esboço: Playfair Display (títulos), Quicksand e Nunito Sans (texto).
 - [`docs/banco-de-dados.md`](docs/banco-de-dados.md): modelo do banco de dados
 - [`docs/arquitetura-seguranca.md`](docs/arquitetura-seguranca.md): stack, riscos, GDPR e fases
 - [`docs/legal/`](docs/legal/README.md): rascunhos de política de privacidade, cookies e termos
+
+
+## Código (fase 1)
+
+O projeto Next.js está em [`web/`](web/README.md) (Home, Serviços, Login/Cadastro, Agendamento, EN/PT). Ainda não foi instalado nem compilado: veja o status no README de `web/`.

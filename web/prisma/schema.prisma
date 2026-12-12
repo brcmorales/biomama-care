@@ -1,0 +1,200 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CLIENT
+  ADMIN
+}
+
+enum ServiceCategory {
+  PREGNANCY
+  NEWBORN
+  ONLINE
+  PACKAGE
+}
+
+enum LocationType {
+  HOME
+  CLINIC
+  ONLINE
+}
+
+enum AppointmentStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+  NO_SHOW
+}
+
+enum ConsentType {
+  PRIVACY
+  TERMS
+  MARKETING
+  HEALTH_DATA
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+model User {
+  id              String    @id @default(uuid()) @db.Uuid
+  email           String    @unique
+  passwordHash    String
+  role            Role      @default(CLIENT)
+  fullName        String
+  phone           String?
+  language        String    @default("en")
+  emailVerifiedAt DateTime?
+  mfaEnabled      Boolean   @default(false)
+  failedLogins    Int       @default(0)
+  lockedUntil     DateTime?
+  createdAt       DateTime  @default(now())
+  deletedAt       DateTime?
+
+  profile      ClientProfile?
+  sessions     Session[]
+  appointments Appointment[]
+  consents     Consent[]
+  auditLogs    AuditLog[]
+}
+
+model Session {
+  id        String   @id @default(uuid()) @db.Uuid
+  tokenHash String   @unique
+  userId    String   @db.Uuid
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model ClientProfile {
+  userId        String    @id @db.Uuid
+  // Health-related data: collect the minimum and encrypt at application level before saving.
+  notesPrivate  String?
+  babyBirthDate DateTime? @db.Date
+  source        String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Service {
+  id            String          @id @default(uuid()) @db.Uuid
+  slug          String          @unique
+  nameEn        String
+  namePt        String
+  descriptionEn String
+  descriptionPt String
+  category      ServiceCategory
+  durationMin   Int
+  locationType  LocationType
+  priceCents    Int?
+  currency      String          @default("EUR")
+  isActive      Boolean         @default(true)
+
+  appointments Appointment[]
+  priceHistory ServicePriceHistory[]
+}
+
+model ServicePriceHistory {
+  id            String   @id @default(uuid()) @db.Uuid
+  serviceId     String   @db.Uuid
+  oldPriceCents Int?
+  newPriceCents Int?
+  changedBy     String   @db.Uuid
+  changedAt     DateTime @default(now())
+
+  service Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+}
+
+model AvailabilityRule {
+  id        String @id @default(uuid()) @db.Uuid
+  weekday   Int // 0 = Monday ... 6 = Sunday
+  startTime String // "09:00" (Europe/Dublin)
+  endTime   String // "17:00"
+}
+
+model AvailabilityBlock {
+  id       String   @id @default(uuid()) @db.Uuid
+  startsAt DateTime
+  endsAt   DateTime
+  reason   String?
+}
+
+model Appointment {
+  id              String            @id @default(uuid()) @db.Uuid
+  clientId        String            @db.Uuid
+  serviceId       String            @db.Uuid
+  startsAt        DateTime
+  endsAt          DateTime
+  status          AppointmentStatus @default(PENDING)
+  // Price frozen at booking time
+  priceCents      Int?
+  calendarEventId String?
+  createdAt       DateTime          @default(now())
+
+  client   User      @relation(fields: [clientId], references: [id])
+  service  Service   @relation(fields: [serviceId], references: [id])
+  payments Payment[]
+
+  @@index([clientId])
+  @@index([startsAt])
+}
+
+model Product {
+  id         String  @id @default(uuid()) @db.Uuid
+  nameEn     String
+  namePt     String
+  priceCents Int?
+  isActive   Boolean @default(true)
+}
+
+// Phase 2 (online payment). Only provider references are stored, never card data.
+model Payment {
+  id            String        @id @default(uuid()) @db.Uuid
+  appointmentId String        @db.Uuid
+  provider      String
+  providerRef   String
+  amountCents   Int
+  status        PaymentStatus @default(PENDING)
+  createdAt     DateTime      @default(now())
+
+  appointment Appointment @relation(fields: [appointmentId], references: [id])
+}
+
+model Consent {
+  id         String      @id @default(uuid()) @db.Uuid
+  userId     String      @db.Uuid
+  type       ConsentType
+  version    String
+  acceptedAt DateTime    @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model AuditLog {
+  id       String   @id @default(uuid()) @db.Uuid
+  actorId  String?  @db.Uuid
+  action   String
+  entity   String
+  entityId String?
+  at       DateTime @default(now())
+  ip       String?
+
+  actor User? @relation(fields: [actorId], references: [id])
+}
