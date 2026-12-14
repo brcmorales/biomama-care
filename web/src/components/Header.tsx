@@ -20,6 +20,7 @@ export default async function Header() {
         <nav className="nav" aria-label={t('mainMenu')}>
           <Link href="/#about">{t('about')}</Link>
           <Link href="/services">{t('services')}</Link>
+          {user?.role === 'ADMIN' && <Link href="/admin">{t('admin')}</Link>}
           <Link href="/booking" className="btn small">{t('book')}</Link>
           {user ? (
             <form action={logoutAction}>

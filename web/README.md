@@ -16,6 +16,16 @@ psql "$DATABASE_URL" -f prisma/sql/appointments_no_overlap.sql   # overlap prote
 npm run dev
 ```
 
+## Admin panel (phase 2a)
+Services and prices now live in the database and are edited at `/admin/services`.
+```bash
+npm run db:seed        # adds the 6 starter services (never overwrites existing ones)
+npm run admin:create   # creates the first admin; password typed hidden, min 14 chars
+```
+Then log in at `/login`: admins land on `/admin`. Admin accounts cannot be created from the website.
+Every admin page and server action re-checks the role on the server; non-admins get a 404.
+Price changes are kept in `ServicePriceHistory` and every edit in `AuditLog`.
+
 ## Security notes
 - Passwords: Argon2id. Sessions: random token, only its SHA-256 stored; HttpOnly/Secure/SameSite=Lax cookie.
 - Lockout after 5 failed logins (15 min); generic login error; redirect allowlist.

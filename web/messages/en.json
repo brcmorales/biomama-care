@@ -3,7 +3,19 @@
     "title": "Biomama Care — Breastfeeding Counsellor in Dublin",
     "description": "Evidence-based, compassionate breastfeeding support with Dayse Morales, in person in Dublin and online."
   },
-  "nav": { "home": "Home", "about": "About", "services": "Services", "book": "Book", "contact": "Contact", "login": "Log in", "logout": "Log out", "register": "Create account", "language": "Language", "mainMenu": "Main" },
+  "nav": {
+    "home": "Home",
+    "about": "About",
+    "services": "Services",
+    "book": "Book",
+    "contact": "Contact",
+    "login": "Log in",
+    "logout": "Log out",
+    "register": "Create account",
+    "language": "Language",
+    "mainMenu": "Main",
+    "admin": "Admin"
+  },
   "home": {
     "eyebrow": "Breastfeeding Counsellor · Dublin",
     "h1a": "Nurturing mothers,",
@@ -25,11 +37,31 @@
       "title": "Five petals, five pillars",
       "p": "We do not believe in a perfect motherhood, but in one that is possible, conscious, individual and supported.",
       "items": [
-        { "name": "Compassion", "sub": "Acolhimento", "text": "Active listening, empathy and a safe space free of judgement for the mother’s needs as well as the baby’s." },
-        { "name": "Evidence-based care", "sub": "Ciência", "text": "Safe, individual, up-to-date guidance, within professional limits and working with other disciplines when needed." },
-        { "name": "Empowerment", "sub": "Autonomia", "text": "Health education and quality information so every woman makes informed decisions without pressure." },
-        { "name": "Connection", "sub": "Conexão", "text": "The bond between mother, baby and family — and the support network, culture and emotions around them." },
-        { "name": "Respect", "sub": "Respeito", "text": "Each woman’s story, culture, choices and pace — individual, inclusive, humane care." }
+        {
+          "name": "Compassion",
+          "sub": "Acolhimento",
+          "text": "Active listening, empathy and a safe space free of judgement for the mother’s needs as well as the baby’s."
+        },
+        {
+          "name": "Evidence-based care",
+          "sub": "Ciência",
+          "text": "Safe, individual, up-to-date guidance, within professional limits and working with other disciplines when needed."
+        },
+        {
+          "name": "Empowerment",
+          "sub": "Autonomia",
+          "text": "Health education and quality information so every woman makes informed decisions without pressure."
+        },
+        {
+          "name": "Connection",
+          "sub": "Conexão",
+          "text": "The bond between mother, baby and family — and the support network, culture and emotions around them."
+        },
+        {
+          "name": "Respect",
+          "sub": "Respeito",
+          "text": "Each woman’s story, culture, choices and pace — individual, inclusive, humane care."
+        }
       ]
     },
     "about": {
@@ -38,7 +70,12 @@
       "p1": "I have been a nurse since 2010, specialised in Dermatology (Unifesp) with a Master’s in Conflict Resolution. This path shaped how I care: technical rigour, up-to-date evidence, sensitivity to skin health and active listening that welcomes emotions and brings lightness to family transitions.",
       "p2": "I have lived in Dublin since 2017. I know first-hand what it means to build a life far from family, with another language and another health system, and to miss care that respects our way of feeling and existing.",
       "p3": "From science, evidence, the immigrant experience and humanity, Biomama Care was born: to accompany you from pre-birth to the postpartum period, in breastfeeding and in your baby’s first care, with in-person appointments in Dublin.",
-      "badges": ["Nurse since 2010", "Dermatology — Unifesp", "MSc Conflict Resolution", "Dublin since 2017"],
+      "badges": [
+        "Nurse since 2010",
+        "Dermatology — Unifesp",
+        "MSc Conflict Resolution",
+        "Dublin since 2017"
+      ],
       "photoAlt": "Photo of Dayse Morales"
     },
     "journey": {
@@ -47,9 +84,18 @@
       "intro": "Breastfeeding is a unique journey, full of discoveries, love and often challenges. My purpose is to walk beside you so it is lived with more lightness, safety and welcome — respecting your story, your body and your baby’s time.",
       "close": "More than teaching technique, my work is to offer listening, presence and care, so you feel supported and safe at every stage.",
       "items": [
-        { "title": "Before birth", "text": "I prepare you and your support network with safe, judgement-free information. Together we align expectations and build confidence before baby arrives." },
-        { "title": "Immediate postpartum", "text": "I am present at your first moments together, offering practical, gentle help with latch, comfort and early adjustments, when everything is still new." },
-        { "title": "Throughout the postpartum", "text": "I stay close for your questions, tired days, growth spurts and routine changes — so you never have to go through it alone." }
+        {
+          "title": "Before birth",
+          "text": "I prepare you and your support network with safe, judgement-free information. Together we align expectations and build confidence before baby arrives."
+        },
+        {
+          "title": "Immediate postpartum",
+          "text": "I am present at your first moments together, offering practical, gentle help with latch, comfort and early adjustments, when everything is still new."
+        },
+        {
+          "title": "Throughout the postpartum",
+          "text": "I stay close for your questions, tired days, growth spurts and routine changes — so you never have to go through it alone."
+        }
       ]
     },
     "benefits": {
@@ -58,23 +104,53 @@
       "mum": "For mum",
       "baby": "For baby",
       "mumItems": [
-        { "h": "Emotional wellbeing", "p": "Feeding releases oxytocin, supporting bonding and calm." },
-        { "h": "Long-term health", "p": "Linked to a lower risk of breast and ovarian cancer and type 2 diabetes." },
-        { "h": "Confidence & rest", "p": "Clear guidance on latch and positioning eases pain and worry." }
+        {
+          "h": "Emotional wellbeing",
+          "p": "Feeding releases oxytocin, supporting bonding and calm."
+        },
+        {
+          "h": "Long-term health",
+          "p": "Linked to a lower risk of breast and ovarian cancer and type 2 diabetes."
+        },
+        {
+          "h": "Confidence & rest",
+          "p": "Clear guidance on latch and positioning eases pain and worry."
+        }
       ],
       "babyItems": [
-        { "h": "Natural immunity", "p": "Breast milk carries antibodies that help protect against infections." },
-        { "h": "Gentle digestion", "p": "Easy to digest and adapts to your baby’s needs as they grow." },
-        { "h": "Comfort & closeness", "p": "Skin-to-skin contact helps regulate temperature, heartbeat and sleep." }
+        {
+          "h": "Natural immunity",
+          "p": "Breast milk carries antibodies that help protect against infections."
+        },
+        {
+          "h": "Gentle digestion",
+          "p": "Easy to digest and adapts to your baby’s needs as they grow."
+        },
+        {
+          "h": "Comfort & closeness",
+          "p": "Skin-to-skin contact helps regulate temperature, heartbeat and sleep."
+        }
       ]
     },
     "steps": {
       "title": "Booking in four calm steps",
       "items": [
-        { "h": "Create your account", "p": "Secure sign-up with your email." },
-        { "h": "Choose a service", "p": "Pick the support you need." },
-        { "h": "Pick a time", "p": "Live slots from Dayse’s diary." },
-        { "h": "You’re booked", "p": "Confirmation by email and app." }
+        {
+          "h": "Create your account",
+          "p": "Secure sign-up with your email."
+        },
+        {
+          "h": "Choose a service",
+          "p": "Pick the support you need."
+        },
+        {
+          "h": "Pick a time",
+          "p": "Live slots from Dayse’s diary."
+        },
+        {
+          "h": "You’re booked",
+          "p": "Confirmation by email and app."
+        }
       ]
     }
   },
@@ -86,15 +162,42 @@
     "bookThis": "Book this",
     "minutes": "{n} min",
     "sessions": "{n} sessions",
-    "location": { "HOME": "home", "CLINIC": "clinic", "ONLINE": "online" },
-    "category": { "PREGNANCY": "Pregnancy", "NEWBORN": "Newborn", "ONLINE": "Online", "PACKAGE": "Package" },
+    "location": {
+      "HOME": "home",
+      "CLINIC": "clinic",
+      "ONLINE": "online"
+    },
+    "category": {
+      "PREGNANCY": "Pregnancy",
+      "NEWBORN": "Newborn",
+      "ONLINE": "Online",
+      "PACKAGE": "Package"
+    },
     "items": {
-      "prenatal": { "name": "Prenatal preparation", "desc": "Positions, latch and the first 72 hours — feel ready before baby arrives." },
-      "postpartum": { "name": "Immediate postpartum visit", "desc": "One-to-one support at home with observation of a full feed and a written plan." },
-      "clinic": { "name": "Clinic consultation", "desc": "Calm, private appointment for latch, pain or milk supply concerns." },
-      "followup": { "name": "Online follow-up", "desc": "Review progress, adjust the plan and answer new questions." },
-      "pumping": { "name": "Return to work & pumping", "desc": "Expressing, storing milk and keeping breastfeeding going when you go back." },
-      "package": { "name": "Complete care package", "desc": "Prenatal session, postpartum visit and two follow-ups — continuity from bump to baby." }
+      "prenatal": {
+        "name": "Prenatal preparation",
+        "desc": "Positions, latch and the first 72 hours — feel ready before baby arrives."
+      },
+      "postpartum": {
+        "name": "Immediate postpartum visit",
+        "desc": "One-to-one support at home with observation of a full feed and a written plan."
+      },
+      "clinic": {
+        "name": "Clinic consultation",
+        "desc": "Calm, private appointment for latch, pain or milk supply concerns."
+      },
+      "followup": {
+        "name": "Online follow-up",
+        "desc": "Review progress, adjust the plan and answer new questions."
+      },
+      "pumping": {
+        "name": "Return to work & pumping",
+        "desc": "Expressing, storing milk and keeping breastfeeding going when you go back."
+      },
+      "package": {
+        "name": "Complete care package",
+        "desc": "Prenatal session, postpartum visit and two follow-ups — continuity from bump to baby."
+      }
     },
     "helpEyebrow": "Not sure where to start?",
     "helpTitle": "Send a message and Dayse will guide you",
@@ -130,7 +233,8 @@
     "chooseService": "1 · Choose a service",
     "nextTitle": "2 · Date & time",
     "nextText": "The calendar will appear here once it is connected to Dayse’s Google Calendar.",
-    "paymentNote": "Online payment coming soon — pay at your session for now."
+    "paymentNote": "Online payment coming soon — pay at your session for now.",
+    "backToServices": "← Services & prices"
   },
   "footer": {
     "about": "Supporting families in Dublin, in English and Portuguese.",
@@ -142,6 +246,56 @@
     "terms": "Terms of booking",
     "disclaimer": "Information on this site does not replace advice from your GP or midwife."
   },
-  "whatsapp": { "label": "Need help? WhatsApp" },
-  "instagram": { "eyebrow": "Follow along", "button": "Follow on Instagram" }
+  "whatsapp": {
+    "label": "Need help? WhatsApp"
+  },
+  "instagram": {
+    "eyebrow": "Follow along",
+    "button": "Follow on Instagram"
+  },
+  "admin": {
+    "title": "Admin panel",
+    "nav": {
+      "dashboard": "Dashboard",
+      "services": "Services & prices"
+    },
+    "stats": {
+      "clients": "Registered clients",
+      "newClients": "New in the last 30 days",
+      "upcoming": "Upcoming appointments",
+      "noPrice": "Active services without a price"
+    },
+    "upcomingTitle": "Next appointments",
+    "noUpcoming": "No upcoming appointments yet.",
+    "when": "When",
+    "client": "Client",
+    "service": "Service",
+    "statusLabel": "Status",
+    "status": {
+      "PENDING": "Pending",
+      "CONFIRMED": "Confirmed",
+      "CANCELLED": "Cancelled",
+      "COMPLETED": "Completed",
+      "NO_SHOW": "No-show"
+    },
+    "servicesTitle": "Services & prices",
+    "servicesIntro": "Changes appear on the public site straight away. Leave the price empty to show “Price on request”.",
+    "noServices": "No services yet. Run “npm run db:seed” to add the starter services.",
+    "form": {
+      "nameEn": "Name (English)",
+      "namePt": "Name (Portuguese)",
+      "descEn": "Description (English)",
+      "descPt": "Description (Portuguese)",
+      "duration": "Duration (minutes)",
+      "price": "Price (€)",
+      "priceHint": "For example 65 or 65.50. Empty = price on request.",
+      "active": "Visible on the site",
+      "save": "Save changes",
+      "saved": "Saved.",
+      "errors": {
+        "validation": "Please check the fields.",
+        "price": "Enter a valid price, like 65 or 65.50."
+      }
+    }
+  }
 }

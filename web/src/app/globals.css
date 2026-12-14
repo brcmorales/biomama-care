@@ -105,3 +105,18 @@ p { margin: 0 0 1em; }
   .deco-tr { animation: sway 9s ease-in-out infinite alternate; }
   @keyframes sway { from { transform: rotate(0deg); } to { transform: rotate(1.6deg); } }
 }
+.grid.cols-4 { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.admin-tabs { display: flex; gap: 1rem; margin-bottom: 1.5rem; font-family: var(--font-ui); font-weight: 700; flex-wrap: wrap; }
+.admin-tabs a { padding: .4rem 1rem; border-radius: 999px; background: var(--pink-soft); text-decoration: none; color: var(--teal-dark); }
+.admin-tabs a:hover { background: var(--pink); }
+.stat { display: flex; flex-direction: column; gap: .2rem; }
+.stat strong { font-family: var(--font-display); font-size: 2.2rem; color: var(--teal); line-height: 1; }
+.stat span { color: var(--muted); font-size: .9rem; }
+.tablewrap { overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; background: #fff; border-radius: var(--radius); overflow: hidden; }
+.table th, .table td { text-align: left; padding: .7rem 1rem; border-bottom: 1px solid var(--line); }
+.table th { background: var(--pink-soft); font-family: var(--font-ui); color: var(--teal-dark); }
+.field textarea { width: 100%; padding: .8rem 1rem; border: 2px solid var(--line); border-radius: 14px; font: inherit; background: #fff; resize: vertical; }
+.field textarea:focus { border-color: var(--teal); outline: none; box-shadow: 0 0 0 4px rgba(10, 107, 99, .15); }
+.field input[type="number"] { width: 100%; padding: .8rem 1rem; border: 2px solid var(--line); border-radius: 14px; font: inherit; background: #fff; }
+.okmsg { background: #e8f5ef; border: 1px solid #b6dcc9; color: var(--teal-dark); padding: .6rem 1rem; border-radius: 12px; font-weight: 600; margin: 0; }

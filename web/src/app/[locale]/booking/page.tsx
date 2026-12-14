@@ -1,7 +1,7 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { redirect } from '@/i18n/navigation';
 import { Link } from '@/i18n/navigation';
-import { SERVICES } from '@/lib/services';
+import { listServices } from '@/lib/services';
 import { getSessionUser } from '@/lib/session';
 
 export default async function BookingPage({ params }: { params: Promise<{ locale: string }> }) {
@@ -13,7 +13,8 @@ export default async function BookingPage({ params }: { params: Promise<{ locale
   if (!user) redirect({ href: { pathname: '/login', query: { next: '/booking' } }, locale });
 
   const t = await getTranslations('booking');
-  const ts = await getTranslations('services');
+  const services = await listServices({ onlyActive: true });
+  const pt = locale === 'pt';
 
   return (
     <section className="section">
@@ -23,10 +24,10 @@ export default async function BookingPage({ params }: { params: Promise<{ locale
         <p className="lead">{t('intro')}</p>
         <h2 style={{ fontSize: '1.4rem', marginTop: '2rem' }}>{t('chooseService')}</h2>
         <div className="grid cols-3">
-          {SERVICES.map((s) => (
+          {services.map((s) => (
             <article className="card" key={s.id}>
-              <h3>{ts(`items.${s.id}.name`)}</h3>
-              <p>{ts(`items.${s.id}.desc`)}</p>
+              <h3>{pt ? s.namePt : s.nameEn}</h3>
+              <p>{pt ? s.descriptionPt : s.descriptionEn}</p>
             </article>
           ))}
         </div>
@@ -35,7 +36,7 @@ export default async function BookingPage({ params }: { params: Promise<{ locale
           <p>{t('nextText')}</p>
           <p className="note">{t('paymentNote')}</p>
         </div>
-        <p style={{ marginTop: '1rem' }}><Link href="/services">{ts('eyebrow')}</Link></p>
+        <p style={{ marginTop: '1rem' }}><Link href="/services">{t('backToServices')}</Link></p>
       </div>
     </section>
   );

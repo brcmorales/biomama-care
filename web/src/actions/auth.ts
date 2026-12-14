@@ -14,7 +14,7 @@ const MAX_FAILED_LOGINS = 5;
 const LOCK_MINUTES = 15;
 
 // Only allow redirects to known internal pages (prevents open redirects).
-const SAFE_NEXT = new Set(['/booking']);
+const SAFE_NEXT = new Set(['/booking', '/admin']);
 const safeNext = (value: FormDataEntryValue | null): string =>
   typeof value === 'string' && SAFE_NEXT.has(value) ? value : '/';
 
@@ -102,7 +102,9 @@ export async function loginAction(_prev: FormState, formData: FormData): Promise
 
   await db.user.update({ where: { id: user.id }, data: { failedLogins: 0, lockedUntil: null } });
   await createSession(user.id);
-  redirect({ href: safeNext(formData.get('next')), locale });
+  const next = safeNext(formData.get('next'));
+  // Never let a client reach /admin through the redirect: the page itself enforces the role anyway.
+  redirect({ href: user.role === 'ADMIN' && next === '/' ? '/admin' : next, locale });
   return {};
 }
 

@@ -20,7 +20,7 @@ export default async function LoginPage({
       <div className="narrow card">
         <h1 style={{ fontSize: '2rem' }}>{t('loginTitle')}</h1>
         <p>{t('loginIntro')}</p>
-        <AuthForm mode="login" action={loginAction} next={next === '/booking' ? next : undefined} />
+        <AuthForm mode="login" action={loginAction} next={next === '/booking' || next === '/admin' ? next : undefined} />
         <p style={{ marginTop: '1rem' }}>
           {t('noAccount')} <Link href="/register">{t('submitRegister')}</Link>
         </p>

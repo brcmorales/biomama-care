@@ -14,7 +14,14 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   async headers() {
-    return [{ source: '/:path*', headers: securityHeaders }];
+    return [
+      { source: '/:path*', headers: securityHeaders },
+      // Admin pages must never be cached by the browser or by a shared proxy.
+      ...['/admin/:path*', '/pt/admin/:path*'].map((source) => ({
+        source,
+        headers: [{ key: 'Cache-Control', value: 'no-store' }, { key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+      })),
+    ];
   },
 };
 

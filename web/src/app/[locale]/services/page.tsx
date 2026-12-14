@@ -1,11 +1,13 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
-import { SERVICES, formatPrice } from '@/lib/services';
+import { formatPrice, listServices } from '@/lib/services';
 
 export default async function ServicesPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations('services');
+  const services = await listServices({ onlyActive: true });
+  const pt = locale === 'pt';
 
   return (
     <section className="section">
@@ -14,16 +16,15 @@ export default async function ServicesPage({ params }: { params: Promise<{ local
         <h1>{t('title')}</h1>
         <p className="lead">{t('subtitle')}</p>
         <div className="grid cols-3" style={{ marginTop: '2rem' }}>
-          {SERVICES.map((s) => (
+          {services.map((s) => (
             <article className="card svc" key={s.id}>
               <ul className="meta">
                 <li>{t(`category.${s.category}`)}</li>
-                {s.durationMin && <li>{t('minutes', { n: s.durationMin })}</li>}
-                {s.sessions && <li>{t('sessions', { n: s.sessions })}</li>}
-                {s.location && <li>{t(`location.${s.location}`)}</li>}
+                {s.category !== 'PACKAGE' && <li>{t('minutes', { n: s.durationMin })}</li>}
+                {s.category !== 'PACKAGE' && <li>{t(`location.${s.locationType}`)}</li>}
               </ul>
-              <h2 style={{ fontSize: '1.4rem' }}>{t(`items.${s.id}.name`)}</h2>
-              <p>{t(`items.${s.id}.desc`)}</p>
+              <h2 style={{ fontSize: '1.4rem' }}>{pt ? s.namePt : s.nameEn}</h2>
+              <p>{pt ? s.descriptionPt : s.descriptionEn}</p>
               <p className="price">{formatPrice(s.priceCents, locale) ?? t('priceOnRequest')}</p>
               <Link className="btn small" href="/booking">{t('bookThis')}</Link>
             </article>

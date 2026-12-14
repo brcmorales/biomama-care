@@ -3,7 +3,19 @@
     "title": "Biomama Care — Consultora de Amamentação em Dublin",
     "description": "Apoio à amamentação com acolhimento e evidências científicas, com a Dayse Morales, presencial em Dublin e online."
   },
-  "nav": { "home": "Início", "about": "Sobre", "services": "Serviços", "book": "Agendar", "contact": "Contato", "login": "Entrar", "logout": "Sair", "register": "Criar conta", "language": "Idioma", "mainMenu": "Principal" },
+  "nav": {
+    "home": "Início",
+    "about": "Sobre",
+    "services": "Serviços",
+    "book": "Agendar",
+    "contact": "Contato",
+    "login": "Entrar",
+    "logout": "Sair",
+    "register": "Criar conta",
+    "language": "Idioma",
+    "mainMenu": "Principal",
+    "admin": "Admin"
+  },
   "home": {
     "eyebrow": "Consultora de Amamentação · Dublin",
     "h1a": "Cuidando de quem nutre a vida,",
@@ -25,11 +37,31 @@
       "title": "Cinco pétalas, cinco pilares",
       "p": "Não acreditamos em uma maternidade perfeita, mas em uma maternidade possível, consciente, individual e amparada.",
       "items": [
-        { "name": "Acolhimento", "sub": "Compassion", "text": "Escuta ativa, empatia e um ambiente seguro e sem julgamentos para as necessidades da mulher e do bebê." },
-        { "name": "Ciência", "sub": "Evidence-based care", "text": "Orientação segura, individualizada e atualizada, respeitando limites profissionais e a atuação multidisciplinar." },
-        { "name": "Autonomia", "sub": "Empowerment", "text": "Educação em saúde e informação de qualidade para decisões conscientes, sem imposições ou pressões." },
-        { "name": "Conexão", "sub": "Connection", "text": "O vínculo entre mãe, bebê e família, e a rede de apoio, a cultura e as emoções ao redor." },
-        { "name": "Respeito", "sub": "Respect", "text": "A história, a cultura, as escolhas e o tempo de cada mulher — cuidado individual, inclusivo e humanizado." }
+        {
+          "name": "Acolhimento",
+          "sub": "Compassion",
+          "text": "Escuta ativa, empatia e um ambiente seguro e sem julgamentos para as necessidades da mulher e do bebê."
+        },
+        {
+          "name": "Ciência",
+          "sub": "Evidence-based care",
+          "text": "Orientação segura, individualizada e atualizada, respeitando limites profissionais e a atuação multidisciplinar."
+        },
+        {
+          "name": "Autonomia",
+          "sub": "Empowerment",
+          "text": "Educação em saúde e informação de qualidade para decisões conscientes, sem imposições ou pressões."
+        },
+        {
+          "name": "Conexão",
+          "sub": "Connection",
+          "text": "O vínculo entre mãe, bebê e família, e a rede de apoio, a cultura e as emoções ao redor."
+        },
+        {
+          "name": "Respeito",
+          "sub": "Respect",
+          "text": "A história, a cultura, as escolhas e o tempo de cada mulher — cuidado individual, inclusivo e humanizado."
+        }
       ]
     },
     "about": {
@@ -38,7 +70,12 @@
       "p1": "Sou enfermeira desde 2010, especializada em Dermatologia pela Unifesp e com Mestrado em Resolução de Conflitos. Essa trajetória moldou a forma como eu cuido: rigor técnico, evidências atualizadas, atenção à saúde da pele e uma ausculta ativa capaz de acolher emoções e trazer mais leveza às transições da família.",
       "p2": "Moro em Dublin desde 2017. Sei na pele o que significa construir uma vida longe da família, lidar com outro idioma e outro sistema de saúde e sentir falta de um acolhimento que respeite o nosso jeito de sentir, cuidar e existir.",
       "p3": "Dessa união entre ciência, evidências, vivência imigrante e humanidade nasceu a Biomama Care: para acompanhar você do pré-parto ao puerpério, na amamentação e nos primeiros cuidados com o bebê, com atendimento presencial em Dublin.",
-      "badges": ["Enfermeira desde 2010", "Dermatologia — Unifesp", "Mestrado em Resolução de Conflitos", "Em Dublin desde 2017"],
+      "badges": [
+        "Enfermeira desde 2010",
+        "Dermatologia — Unifesp",
+        "Mestrado em Resolução de Conflitos",
+        "Em Dublin desde 2017"
+      ],
       "photoAlt": "Foto da Dayse Morales"
     },
     "journey": {
@@ -47,9 +84,18 @@
       "intro": "Amamentar é uma jornada única, cheia de descobertas, amor e, muitas vezes, desafios. Meu propósito é caminhar ao seu lado para que o processo seja vivido com mais leveza, segurança e acolhimento — respeitando a sua história, o seu corpo e o tempo do seu bebê.",
       "close": "Mais do que orientar técnicas, meu trabalho é oferecer escuta, presença e cuidado para que você se sinta amparada e segura em cada etapa.",
       "items": [
-        { "title": "No pré-parto", "text": "Preparo você e sua rede de apoio com informação segura e sem julgamentos. Juntas, alinhamos expectativas e construímos confiança antes mesmo da chegada do bebê." },
-        { "title": "No pós-parto imediato", "text": "Estou presente nos primeiros encontros entre vocês, com suporte prático e gentil na pega, no conforto e nos ajustes iniciais, quando tudo ainda é muito novo." },
-        { "title": "Ao longo do puerpério", "text": "Sigo por perto para acolher suas dúvidas, os dias de cansaço, os saltos de desenvolvimento e as transições da rotina, para que você nunca passe por isso sozinha." }
+        {
+          "title": "No pré-parto",
+          "text": "Preparo você e sua rede de apoio com informação segura e sem julgamentos. Juntas, alinhamos expectativas e construímos confiança antes mesmo da chegada do bebê."
+        },
+        {
+          "title": "No pós-parto imediato",
+          "text": "Estou presente nos primeiros encontros entre vocês, com suporte prático e gentil na pega, no conforto e nos ajustes iniciais, quando tudo ainda é muito novo."
+        },
+        {
+          "title": "Ao longo do puerpério",
+          "text": "Sigo por perto para acolher suas dúvidas, os dias de cansaço, os saltos de desenvolvimento e as transições da rotina, para que você nunca passe por isso sozinha."
+        }
       ]
     },
     "benefits": {
@@ -58,23 +104,53 @@
       "mum": "Para a mamãe",
       "baby": "Para o bebê",
       "mumItems": [
-        { "h": "Bem-estar emocional", "p": "A amamentação libera ocitocina, que favorece o vínculo e a calma." },
-        { "h": "Saúde a longo prazo", "p": "Associada a menor risco de câncer de mama e ovário e de diabetes tipo 2." },
-        { "h": "Confiança e descanso", "p": "Orientação clara sobre pega e posição reduz dor e preocupação." }
+        {
+          "h": "Bem-estar emocional",
+          "p": "A amamentação libera ocitocina, que favorece o vínculo e a calma."
+        },
+        {
+          "h": "Saúde a longo prazo",
+          "p": "Associada a menor risco de câncer de mama e ovário e de diabetes tipo 2."
+        },
+        {
+          "h": "Confiança e descanso",
+          "p": "Orientação clara sobre pega e posição reduz dor e preocupação."
+        }
       ],
       "babyItems": [
-        { "h": "Imunidade natural", "p": "O leite materno tem anticorpos que ajudam a proteger contra infecções." },
-        { "h": "Digestão suave", "p": "É de fácil digestão e se adapta às necessidades do bebê conforme ele cresce." },
-        { "h": "Conforto e proximidade", "p": "O contato pele a pele ajuda a regular temperatura, batimentos e sono." }
+        {
+          "h": "Imunidade natural",
+          "p": "O leite materno tem anticorpos que ajudam a proteger contra infecções."
+        },
+        {
+          "h": "Digestão suave",
+          "p": "É de fácil digestão e se adapta às necessidades do bebê conforme ele cresce."
+        },
+        {
+          "h": "Conforto e proximidade",
+          "p": "O contato pele a pele ajuda a regular temperatura, batimentos e sono."
+        }
       ]
     },
     "steps": {
       "title": "Agende em quatro passos tranquilos",
       "items": [
-        { "h": "Crie sua conta", "p": "Cadastro seguro com seu e-mail." },
-        { "h": "Escolha o serviço", "p": "Selecione o apoio de que precisa." },
-        { "h": "Escolha o horário", "p": "Horários em tempo real da agenda da Dayse." },
-        { "h": "Pronto!", "p": "Confirmação por e-mail e no app." }
+        {
+          "h": "Crie sua conta",
+          "p": "Cadastro seguro com seu e-mail."
+        },
+        {
+          "h": "Escolha o serviço",
+          "p": "Selecione o apoio de que precisa."
+        },
+        {
+          "h": "Escolha o horário",
+          "p": "Horários em tempo real da agenda da Dayse."
+        },
+        {
+          "h": "Pronto!",
+          "p": "Confirmação por e-mail e no app."
+        }
       ]
     }
   },
@@ -86,15 +162,42 @@
     "bookThis": "Agendar",
     "minutes": "{n} min",
     "sessions": "{n} sessões",
-    "location": { "HOME": "domicílio", "CLINIC": "consultório", "ONLINE": "online" },
-    "category": { "PREGNANCY": "Gestação", "NEWBORN": "Recém-nascido", "ONLINE": "Online", "PACKAGE": "Pacote" },
+    "location": {
+      "HOME": "domicílio",
+      "CLINIC": "consultório",
+      "ONLINE": "online"
+    },
+    "category": {
+      "PREGNANCY": "Gestação",
+      "NEWBORN": "Recém-nascido",
+      "ONLINE": "Online",
+      "PACKAGE": "Pacote"
+    },
     "items": {
-      "prenatal": { "name": "Preparação pré-natal", "desc": "Posições, pega e as primeiras 72 horas — sinta-se preparada antes de o bebê chegar." },
-      "postpartum": { "name": "Visita de pós-parto imediato", "desc": "Apoio individual em casa, com observação de uma mamada completa e um plano por escrito." },
-      "clinic": { "name": "Consulta presencial", "desc": "Atendimento calmo e reservado para dúvidas sobre pega, dor ou produção de leite." },
-      "followup": { "name": "Acompanhamento online", "desc": "Revisão do progresso, ajuste do plano e respostas às novas dúvidas." },
-      "pumping": { "name": "Volta ao trabalho e ordenha", "desc": "Ordenha, armazenamento do leite e como manter a amamentação ao voltar a trabalhar." },
-      "package": { "name": "Pacote de cuidado completo", "desc": "Sessão pré-natal, visita de pós-parto e dois acompanhamentos — continuidade da gestação ao bebê." }
+      "prenatal": {
+        "name": "Preparação pré-natal",
+        "desc": "Posições, pega e as primeiras 72 horas — sinta-se preparada antes de o bebê chegar."
+      },
+      "postpartum": {
+        "name": "Visita de pós-parto imediato",
+        "desc": "Apoio individual em casa, com observação de uma mamada completa e um plano por escrito."
+      },
+      "clinic": {
+        "name": "Consulta presencial",
+        "desc": "Atendimento calmo e reservado para dúvidas sobre pega, dor ou produção de leite."
+      },
+      "followup": {
+        "name": "Acompanhamento online",
+        "desc": "Revisão do progresso, ajuste do plano e respostas às novas dúvidas."
+      },
+      "pumping": {
+        "name": "Volta ao trabalho e ordenha",
+        "desc": "Ordenha, armazenamento do leite e como manter a amamentação ao voltar a trabalhar."
+      },
+      "package": {
+        "name": "Pacote de cuidado completo",
+        "desc": "Sessão pré-natal, visita de pós-parto e dois acompanhamentos — continuidade da gestação ao bebê."
+      }
     },
     "helpEyebrow": "Não sabe por onde começar?",
     "helpTitle": "Envie uma mensagem e a Dayse orienta você",
@@ -130,7 +233,8 @@
     "chooseService": "1 · Escolha um serviço",
     "nextTitle": "2 · Data e horário",
     "nextText": "O calendário aparecerá aqui quando for conectado ao Google Agenda da Dayse.",
-    "paymentNote": "Pagamento online em breve — por enquanto, pague no atendimento."
+    "paymentNote": "Pagamento online em breve — por enquanto, pague no atendimento.",
+    "backToServices": "← Serviços e valores"
   },
   "footer": {
     "about": "Apoiando famílias em Dublin, em inglês e português.",
@@ -142,6 +246,56 @@
     "terms": "Termos de agendamento",
     "disclaimer": "As informações deste site não substituem a orientação do seu médico ou enfermeira obstetra."
   },
-  "whatsapp": { "label": "Precisa de ajuda? WhatsApp" },
-  "instagram": { "eyebrow": "Acompanhe", "button": "Seguir no Instagram" }
+  "whatsapp": {
+    "label": "Precisa de ajuda? WhatsApp"
+  },
+  "instagram": {
+    "eyebrow": "Acompanhe",
+    "button": "Seguir no Instagram"
+  },
+  "admin": {
+    "title": "Painel administrativo",
+    "nav": {
+      "dashboard": "Visão geral",
+      "services": "Serviços e valores"
+    },
+    "stats": {
+      "clients": "Clientes cadastradas",
+      "newClients": "Novas nos últimos 30 dias",
+      "upcoming": "Próximos atendimentos",
+      "noPrice": "Serviços ativos sem preço"
+    },
+    "upcomingTitle": "Próximos atendimentos",
+    "noUpcoming": "Ainda não há atendimentos futuros.",
+    "when": "Quando",
+    "client": "Cliente",
+    "service": "Serviço",
+    "statusLabel": "Status",
+    "status": {
+      "PENDING": "Pendente",
+      "CONFIRMED": "Confirmado",
+      "CANCELLED": "Cancelado",
+      "COMPLETED": "Concluído",
+      "NO_SHOW": "Não compareceu"
+    },
+    "servicesTitle": "Serviços e valores",
+    "servicesIntro": "As alterações aparecem no site na hora. Deixe o preço vazio para mostrar “Valor sob consulta”.",
+    "noServices": "Ainda não há serviços. Rode “npm run db:seed” para adicionar os serviços iniciais.",
+    "form": {
+      "nameEn": "Nome (inglês)",
+      "namePt": "Nome (português)",
+      "descEn": "Descrição (inglês)",
+      "descPt": "Descrição (português)",
+      "duration": "Duração (minutos)",
+      "price": "Preço (€)",
+      "priceHint": "Por exemplo 65 ou 65,50. Vazio = valor sob consulta.",
+      "active": "Visível no site",
+      "save": "Salvar alterações",
+      "saved": "Salvo.",
+      "errors": {
+        "validation": "Confira os campos.",
+        "price": "Digite um preço válido, como 65 ou 65,50."
+      }
+    }
+  }
 }
