@@ -12,7 +12,8 @@
     "db:deploy": "prisma migrate deploy",
     "db:studio": "prisma studio",
     "db:seed": "node --env-file=.env scripts/seed-services.mjs",
-    "admin:create": "node --env-file=.env scripts/create-admin.mjs"
+    "admin:create": "node --env-file=.env scripts/create-admin.mjs",
+    "google:auth": "node --env-file=.env scripts/google-auth.mjs"
   },
   "dependencies": {
     "@node-rs/argon2": "^2.0.2",
