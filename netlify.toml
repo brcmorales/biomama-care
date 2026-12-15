@@ -5,3 +5,8 @@
 
 [build.environment]
   NODE_VERSION = "22"
+
+# Serves the Next.js app (pages, server actions, middleware) on Netlify.
+# Declared explicitly so it is always installed for this site.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
