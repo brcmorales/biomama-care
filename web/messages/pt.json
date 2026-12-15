@@ -229,12 +229,30 @@
   "booking": {
     "title": "Agende seu atendimento",
     "hello": "Olá, {name}",
-    "intro": "Escolha o apoio de que você precisa. A disponibilidade em tempo real da agenda da Dayse é a próxima funcionalidade a ser conectada.",
+    "intro": "Escolha um serviço e depois o horário que for melhor para você.",
     "chooseService": "1 · Escolha um serviço",
     "nextTitle": "2 · Data e horário",
     "nextText": "O calendário aparecerá aqui quando for conectado ao Google Agenda da Dayse.",
     "paymentNote": "Pagamento online em breve — por enquanto, pague no atendimento.",
-    "backToServices": "← Serviços e valores"
+    "backToServices": "← Serviços e valores",
+    "chooseTime": "2 · Escolha o horário",
+    "choose": "Escolher",
+    "selected": "Selecionado ✓",
+    "timezoneNote": "Todos os horários são no horário de Dublin.",
+    "noSlots": "Não há horários disponíveis no momento. Volte em breve ou envie uma mensagem.",
+    "booked": "Seu atendimento está agendado. Até breve!",
+    "cancelled": "Seu atendimento foi cancelado.",
+    "mineTitle": "Seus próximos atendimentos",
+    "cancel": "Cancelar atendimento",
+    "cancelNote": "Cancelamento gratuito até 24 horas antes. Em prazo menor, envie uma mensagem.",
+    "errors": {
+      "taken": "Esse horário acabou de ser ocupado. Escolha outro, por favor.",
+      "limit": "Você já tem 3 atendimentos futuros. Cancele um ou fale conosco para agendar mais.",
+      "invalid": "Algo deu errado com o pedido. Tente novamente.",
+      "tooLate": "Este atendimento começa em menos de 24 horas e não pode ser cancelado online. Envie uma mensagem.",
+      "notFound": "Não encontramos esse atendimento.",
+      "calendarDown": "A agenda está temporariamente indisponível. Tente novamente em alguns minutos."
+    }
   },
   "footer": {
     "about": "Apoiando famílias em Dublin, em inglês e português.",
@@ -257,7 +275,8 @@
     "title": "Painel administrativo",
     "nav": {
       "dashboard": "Visão geral",
-      "services": "Serviços e valores"
+      "services": "Serviços e valores",
+      "availability": "Horários de atendimento"
     },
     "stats": {
       "clients": "Clientes cadastradas",
@@ -296,6 +315,35 @@
         "validation": "Confira os campos.",
         "price": "Digite um preço válido, como 65 ou 65,50."
       }
+    },
+    "avail": {
+      "title": "Horários de atendimento",
+      "intro": "Defina os horários semanais em que as clientes podem agendar. Horário de Dublin.",
+      "calendarOn": "O Google Agenda está conectado: eventos nele bloqueiam esses horários.",
+      "calendarOff": "O Google Agenda ainda não está conectado: valem só estes horários e bloqueios.",
+      "weekdays": [
+        "Segunda-feira",
+        "Terça-feira",
+        "Quarta-feira",
+        "Quinta-feira",
+        "Sexta-feira",
+        "Sábado",
+        "Domingo"
+      ],
+      "rulesTitle": "Horários semanais",
+      "noRules": "Ainda não há horários: as clientes não conseguem agendar até você adicionar.",
+      "remove": "Remover",
+      "weekday": "Dia",
+      "from": "De",
+      "to": "Até",
+      "addRule": "Adicionar horário",
+      "blocksTitle": "Folgas e horários bloqueados",
+      "blocksIntro": "Bloqueie feriados ou qualquer momento em que você não atende (horário de Dublin).",
+      "noBlocks": "Nenhum bloqueio futuro.",
+      "blockStart": "Início",
+      "blockEnd": "Fim",
+      "reason": "Motivo (opcional)",
+      "addBlock": "Bloquear este horário"
     }
   }
 }

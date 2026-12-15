@@ -26,7 +26,7 @@ export default async function ServicesPage({ params }: { params: Promise<{ local
               <h2 style={{ fontSize: '1.4rem' }}>{pt ? s.namePt : s.nameEn}</h2>
               <p>{pt ? s.descriptionPt : s.descriptionEn}</p>
               <p className="price">{formatPrice(s.priceCents, locale) ?? t('priceOnRequest')}</p>
-              <Link className="btn small" href="/booking">{t('bookThis')}</Link>
+              <Link className="btn small" href={{ pathname: '/booking', query: { service: s.slug } }}>{t('bookThis')}</Link>
             </article>
           ))}
         </div>

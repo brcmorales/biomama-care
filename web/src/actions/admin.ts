@@ -1,9 +1,11 @@
 'use server';
 
+import { revalidatePath } from 'next/cache';
 import { getLocale } from 'next-intl/server';
 import { z } from 'zod';
 import { requireAdmin } from '@/lib/auth';
 import { db } from '@/lib/db';
+import { parseDublinLocal } from '@/lib/time';
 
 export type AdminFormState = { ok?: boolean; error?: 'validation' | 'price' };
 
@@ -56,4 +58,48 @@ export async function updateServiceAction(_prev: AdminFormState, formData: FormD
   ]);
 
   return { ok: true };
+}
+
+// ---------- Weekly hours and blocked times ----------
+const hhmm = /^([01]\d|2[0-3]):[0-5]\d$/;
+const ruleSchema = z
+  .object({ weekday: z.coerce.number().int().min(0).max(6), startTime: z.string().regex(hhmm), endTime: z.string().regex(hhmm) })
+  .refine((r) => r.startTime < r.endTime);
+
+export async function addAvailabilityRuleAction(formData: FormData): Promise<void> {
+  const admin = await requireAdmin(await getLocale());
+  const parsed = ruleSchema.safeParse({ weekday: formData.get('weekday'), startTime: formData.get('startTime'), endTime: formData.get('endTime') });
+  if (!parsed.success) return;
+  const rule = await db.availabilityRule.create({ data: parsed.data });
+  await db.auditLog.create({ data: { actorId: admin.id, action: 'availability.add', entity: 'AvailabilityRule', entityId: rule.id } });
+  revalidatePath('/', 'layout');
+}
+
+export async function deleteAvailabilityRuleAction(formData: FormData): Promise<void> {
+  const admin = await requireAdmin(await getLocale());
+  const id = z.string().uuid().safeParse(formData.get('id'));
+  if (!id.success) return;
+  await db.availabilityRule.deleteMany({ where: { id: id.data } });
+  await db.auditLog.create({ data: { actorId: admin.id, action: 'availability.delete', entity: 'AvailabilityRule', entityId: id.data } });
+  revalidatePath('/', 'layout');
+}
+
+export async function addAvailabilityBlockAction(formData: FormData): Promise<void> {
+  const admin = await requireAdmin(await getLocale());
+  const start = parseDublinLocal(String(formData.get('startsAt') ?? ''));
+  const end = parseDublinLocal(String(formData.get('endsAt') ?? ''));
+  const reason = z.string().trim().max(120).safeParse(formData.get('reason') ?? '');
+  if (!start || !end || end <= start || !reason.success) return;
+  const block = await db.availabilityBlock.create({ data: { startsAt: start, endsAt: end, reason: reason.data || null } });
+  await db.auditLog.create({ data: { actorId: admin.id, action: 'block.add', entity: 'AvailabilityBlock', entityId: block.id } });
+  revalidatePath('/', 'layout');
+}
+
+export async function deleteAvailabilityBlockAction(formData: FormData): Promise<void> {
+  const admin = await requireAdmin(await getLocale());
+  const id = z.string().uuid().safeParse(formData.get('id'));
+  if (!id.success) return;
+  await db.availabilityBlock.deleteMany({ where: { id: id.data } });
+  await db.auditLog.create({ data: { actorId: admin.id, action: 'block.delete', entity: 'AvailabilityBlock', entityId: id.data } });
+  revalidatePath('/', 'layout');
 }

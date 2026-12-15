@@ -229,12 +229,30 @@
   "booking": {
     "title": "Book your session",
     "hello": "Hello, {name}",
-    "intro": "Choose the support you need. Live availability from Dayse’s calendar is the next feature to be connected.",
+    "intro": "Choose a service, then a time that suits you.",
     "chooseService": "1 · Choose a service",
     "nextTitle": "2 · Date & time",
     "nextText": "The calendar will appear here once it is connected to Dayse’s Google Calendar.",
     "paymentNote": "Online payment coming soon — pay at your session for now.",
-    "backToServices": "← Services & prices"
+    "backToServices": "← Services & prices",
+    "chooseTime": "2 · Choose a time",
+    "choose": "Choose",
+    "selected": "Selected ✓",
+    "timezoneNote": "All times are Dublin time.",
+    "noSlots": "No times are available right now. Please check back soon or send us a message.",
+    "booked": "Your appointment is booked. See you soon!",
+    "cancelled": "Your appointment was cancelled.",
+    "mineTitle": "Your upcoming appointments",
+    "cancel": "Cancel appointment",
+    "cancelNote": "Free cancellation up to 24 hours before. Closer than that, please message us.",
+    "errors": {
+      "taken": "Sorry, that time was just taken. Please choose another.",
+      "limit": "You already have 3 upcoming appointments. Cancel one or contact us to book more.",
+      "invalid": "Something went wrong with that request. Please try again.",
+      "tooLate": "This appointment starts in less than 24 hours, so it cannot be cancelled online. Please message us.",
+      "notFound": "We could not find that appointment.",
+      "calendarDown": "The calendar is temporarily unavailable. Please try again in a few minutes."
+    }
   },
   "footer": {
     "about": "Supporting families in Dublin, in English and Portuguese.",
@@ -257,7 +275,8 @@
     "title": "Admin panel",
     "nav": {
       "dashboard": "Dashboard",
-      "services": "Services & prices"
+      "services": "Services & prices",
+      "availability": "Opening hours"
     },
     "stats": {
       "clients": "Registered clients",
@@ -296,6 +315,35 @@
         "validation": "Please check the fields.",
         "price": "Enter a valid price, like 65 or 65.50."
       }
+    },
+    "avail": {
+      "title": "Opening hours",
+      "intro": "Set the weekly hours clients can book. Times are Dublin time.",
+      "calendarOn": "Google Calendar is connected: events on it block those times.",
+      "calendarOff": "Google Calendar is not connected yet: only these hours and blocks are used.",
+      "weekdays": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday"
+      ],
+      "rulesTitle": "Weekly hours",
+      "noRules": "No hours yet: clients cannot book until you add some.",
+      "remove": "Remove",
+      "weekday": "Day",
+      "from": "From",
+      "to": "To",
+      "addRule": "Add hours",
+      "blocksTitle": "Time off and blocked times",
+      "blocksIntro": "Block holidays or any time you are not available (Dublin time).",
+      "noBlocks": "No upcoming blocks.",
+      "blockStart": "Starts",
+      "blockEnd": "Ends",
+      "reason": "Reason (optional)",
+      "addBlock": "Block this time"
     }
   }
 }

@@ -17,6 +17,7 @@ export default async function AdminLayout({ children, params }: { children: Reac
         <nav className="admin-tabs" aria-label={t('title')}>
           <Link href="/admin">{t('nav.dashboard')}</Link>
           <Link href="/admin/services">{t('nav.services')}</Link>
+          <Link href="/admin/availability">{t('nav.availability')}</Link>
         </nav>
         {children}
       </div>

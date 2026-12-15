@@ -1,7 +1,7 @@
 # Biomama Care — web (phase 1)
 
 Next.js 15 (App Router) + next-intl (EN default, PT) + PostgreSQL/Prisma.
-Phase 1: Home, Services, Register/Login, Booking (logged-in clients only), EN/PT switch.
+Phase 1: Home, Services, Register/Login, Booking with live slots (logged-in clients only), EN/PT switch.
 
 > **Status:** this code was written without being installed, type-checked or built
 > (no package network in the authoring environment). Expect small fixes on first run.
@@ -25,6 +25,13 @@ npm run admin:create   # creates the first admin; password typed hidden, min 14 
 Then log in at `/login`: admins land on `/admin`. Admin accounts cannot be created from the website.
 Every admin page and server action re-checks the role on the server; non-admins get a 404.
 Price changes are kept in `ServicePriceHistory` and every edit in `AuditLog`.
+
+## Booking and Google Calendar (phase 2b)
+Admin sets weekly hours and time off at `/admin/availability`. Clients pick service, then a Dublin-time slot.
+Slots exclude manual blocks, existing appointments and busy events on the Google Calendar.
+The server re-checks every slot, the database refuses overlaps, clients can only cancel their own bookings (24h notice), max 3 active bookings per client.
+Calendar setup: Google OAuth (`npm run google:auth`, then `GOOGLE_*` variables in `.env` / Netlify). Without them the site works with weekly hours only.
+If Google is unreachable, booking pauses instead of risking a double booking.
 
 ## Security notes
 - Passwords: Argon2id. Sessions: random token, only its SHA-256 stored; HttpOnly/Secure/SameSite=Lax cookie.
