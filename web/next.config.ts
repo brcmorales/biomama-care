@@ -13,6 +13,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Native modules must not be bundled: they are loaded from node_modules at runtime.
+  serverExternalPackages: ['@node-rs/argon2', '@prisma/client'],
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },
