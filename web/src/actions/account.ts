@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { redirect } from '@/i18n/navigation';
 import { consumeAuthToken, issueAuthToken } from '@/lib/auth-tokens';
 import { db } from '@/lib/db';
-import { buildLink, sendEmail } from '@/lib/email';
+import { buildLink, sendEmail, siteUrl } from '@/lib/email';
 import { resetPasswordMessage } from '@/lib/email-templates';
 import { hashPassword } from '@/lib/password';
 import { getSessionUser } from '@/lib/session';
@@ -23,7 +23,7 @@ export async function requestPasswordResetAction(_prev: AccountFormState, formDa
     try {
       const token = await issueAuthToken(user.id, 'PASSWORD_RESET', 3600_000);
       if (token) {
-        const msg = resetPasswordMessage(user.language, buildLink(user.language, '/reset-password', token));
+        const msg = resetPasswordMessage(user.language, buildLink(user.language, '/reset-password', token), { siteUrl: siteUrl() });
         await sendEmail({ to: user.email, ...msg });
       }
     } catch (error) {

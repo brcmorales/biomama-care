@@ -47,7 +47,7 @@ export async function registerAction(_prev: FormState, formData: FormData): Prom
   const { fullName, email, phone, password } = parsed.data;
   const passwordHash = await hashPassword(password);
 
-  let created: { id: string; email: string; language: string };
+  let created: { id: string; email: string; language: string; fullName: string };
   try {
     created = await db.user.create({
       data: {
@@ -59,7 +59,7 @@ export async function registerAction(_prev: FormState, formData: FormData): Prom
         role: 'CLIENT', // never taken from the request
         consents: { create: [{ type: 'PRIVACY', version: process.env.PRIVACY_VERSION ?? 'draft-1' }] },
       },
-      select: { id: true, email: true, language: true },
+      select: { id: true, email: true, language: true, fullName: true },
     });
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
@@ -71,7 +71,7 @@ export async function registerAction(_prev: FormState, formData: FormData): Prom
 
   // A failed e-mail must never break sign-up: the client can ask for a new link later.
   try {
-    await sendVerificationEmail(created);
+    await sendVerificationEmail(created, { welcome: true });
   } catch (error) {
     console.error('verification e-mail failed', error);
   }
