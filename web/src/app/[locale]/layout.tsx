@@ -13,6 +13,9 @@ const playfair = Playfair_Display({ subsets: ['latin'], variable: '--font-playfa
 const quicksand = Quicksand({ subsets: ['latin'], variable: '--font-quicksand', display: 'swap' });
 const nunito = Nunito_Sans({ subsets: ['latin'], variable: '--font-nunito', display: 'swap' });
 
+// Every page depends on the visitor (header shows login state) and on the database: never pre-render.
+export const dynamic = 'force-dynamic';
+
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }

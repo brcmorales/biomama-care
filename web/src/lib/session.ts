@@ -24,8 +24,11 @@ export async function createSession(userId: string): Promise<void> {
 }
 
 export const getSessionUser = cache(async () => {
+  // Outside the try/catch on purpose: while building, Next signals "this page is dynamic" by throwing
+  // here. Catching that signal would make Next try to pre-render pages that need the visitor and the database.
+  const jar = await cookies();
   try {
-    const token = (await cookies()).get(COOKIE_NAME)?.value;
+    const token = jar.get(COOKIE_NAME)?.value;
     if (!token) return null;
     const session = await db.session.findUnique({
       where: { tokenHash: hashToken(token) },
