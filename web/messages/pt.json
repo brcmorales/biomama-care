@@ -213,7 +213,7 @@
     "phone": "Telefone (opcional)",
     "password": "Senha",
     "passwordHint": "Pelo menos 12 caracteres. Uma frase curta é uma boa senha.",
-    "acceptPrivacy": "Li a Política de Privacidade e concordo com o tratamento dos meus dados para gerenciar meus agendamentos.",
+    "acceptPrivacy": "Li a <link>Política de Privacidade</link> e concordo com o tratamento dos meus dados para gerenciar meus agendamentos.",
     "submitLogin": "Entrar",
     "submitRegister": "Criar conta",
     "noAccount": "Ainda não tem conta?",
@@ -279,7 +279,8 @@
     "verifyText": "Enviamos um link para confirmar seu e-mail. Abra-o e volte aqui para agendar. Não chegou? Envie de novo.",
     "resend": "Enviar o link de novo",
     "verificationSent": "Se seu e-mail ainda não estiver confirmado, um novo link está a caminho.",
-    "verifiedOk": "E-mail confirmado. Agora você pode agendar."
+    "verifiedOk": "E-mail confirmado. Agora você pode agendar.",
+    "termsNote": "Ao agendar, você concorda com os nossos <link>Termos de Agendamento</link>."
   },
   "footer": {
     "about": "Apoiando famílias em Dublin, em inglês e português.",
@@ -287,7 +288,7 @@
     "talk": "Fale conosco",
     "legal": "Legal",
     "privacy": "Política de privacidade",
-    "cookies": "Configurações de cookies",
+    "cookies": "Política de cookies",
     "terms": "Termos de agendamento",
     "disclaimer": "As informações deste site não substituem a orientação do seu médico ou enfermeira obstetra."
   },
@@ -371,6 +372,14 @@
       "blockEnd": "Fim",
       "reason": "Motivo (opcional)",
       "addBlock": "Bloquear este horário"
+    }
+  },
+  "legal": {
+    "draft": "RASCUNHO: não é aconselhamento jurídico. Os [CAMPOS] amarelos ainda precisam ser preenchidos e o texto revisado por um assessor qualificado antes de o site ficar público.",
+    "titles": {
+      "privacy": "Política de Privacidade",
+      "cookies": "Política de Cookies",
+      "terms": "Termos de Agendamento"
     }
   }
 }

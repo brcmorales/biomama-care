@@ -2,6 +2,7 @@
 
 import { useActionState } from 'react';
 import { useTranslations } from 'next-intl';
+import { Link } from '@/i18n/navigation';
 import type { FormState } from '@/actions/auth';
 
 type Props = {
@@ -51,7 +52,7 @@ export default function AuthForm({ mode, action, next }: Props) {
       {isRegister && (
         <label className="check">
           <input type="checkbox" name="acceptPrivacy" required />
-          <span>{t('acceptPrivacy')}</span>
+          <span>{t.rich('acceptPrivacy', { link: (chunks) => <Link href="/privacy" target="_blank">{chunks}</Link> })}</span>
         </label>
       )}
       <button className="btn" type="submit" disabled={pending}>

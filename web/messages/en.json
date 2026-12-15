@@ -213,7 +213,7 @@
     "phone": "Phone (optional)",
     "password": "Password",
     "passwordHint": "At least 12 characters. A short sentence is a good password.",
-    "acceptPrivacy": "I have read the Privacy Policy and agree to my data being processed to manage my bookings.",
+    "acceptPrivacy": "I have read the <link>Privacy Policy</link> and agree to my data being processed to manage my bookings.",
     "submitLogin": "Log in",
     "submitRegister": "Create account",
     "noAccount": "No account yet?",
@@ -279,7 +279,8 @@
     "verifyText": "We sent you a link to confirm your email. Open it, then come back here to book. Did not arrive? Send it again.",
     "resend": "Send the link again",
     "verificationSent": "If your email is not confirmed yet, a new link is on its way.",
-    "verifiedOk": "Email confirmed. You can book now."
+    "verifiedOk": "Email confirmed. You can book now.",
+    "termsNote": "By booking you agree to our <link>Terms of Booking</link>."
   },
   "footer": {
     "about": "Supporting families in Dublin, in English and Portuguese.",
@@ -287,7 +288,7 @@
     "talk": "Talk to us",
     "legal": "Legal",
     "privacy": "Privacy policy",
-    "cookies": "Cookie settings",
+    "cookies": "Cookie policy",
     "terms": "Terms of booking",
     "disclaimer": "Information on this site does not replace advice from your GP or midwife."
   },
@@ -371,6 +372,14 @@
       "blockEnd": "Ends",
       "reason": "Reason (optional)",
       "addBlock": "Block this time"
+    }
+  },
+  "legal": {
+    "draft": "DRAFT: not legal advice. The yellow [FIELDS] still need to be completed and the text reviewed by a qualified adviser before this site goes public.",
+    "titles": {
+      "privacy": "Privacy Policy",
+      "cookies": "Cookie Policy",
+      "terms": "Terms of Booking"
     }
   }
 }

@@ -64,6 +64,7 @@ export default async function BookingPage({
         <p className="eyebrow">{t('hello', { name: user!.fullName })}</p>
         <h1>{t('title')}</h1>
         <p className="lead">{t('intro')}</p>
+        <p className="note">{t.rich('termsNote', { link: (chunks) => <Link href="/terms">{chunks}</Link> })}</p>
 
         {sp.booked && <p className="okmsg" role="status">{t('booked')}</p>}
         {sp.verified && <p className="okmsg" role="status">{t('verifiedOk')}</p>}

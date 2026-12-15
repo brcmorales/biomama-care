@@ -127,3 +127,11 @@ p { margin: 0 0 1em; }
 .rowcard { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; padding: .8rem 1.2rem; }
 .field select { width: 100%; padding: .8rem 1rem; border: 2px solid var(--line); border-radius: 14px; font: inherit; background: #fff; }
 .field input[type="time"], .field input[type="datetime-local"] { width: 100%; padding: .8rem 1rem; border: 2px solid var(--line); border-radius: 14px; font: inherit; background: #fff; }
+.legal { max-width: 860px; }
+.legal h1 { margin-bottom: .3em; }
+.legal h2 { font-size: 1.4rem; margin-top: 2rem; }
+.legal ul { padding-left: 1.3rem; }
+.legal li { margin-bottom: .3rem; }
+.legal .table { font-size: .95rem; }
+.placeholder { background: #fff3b0; color: #5c4a00; padding: 0 .25em; border-radius: 4px; }
+.draftbanner { background: #fff3b0; border: 1px solid #e6cf5a; color: #5c4a00; padding: .8rem 1rem; border-radius: 12px; font-weight: 600; }

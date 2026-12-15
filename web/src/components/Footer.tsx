@@ -1,4 +1,5 @@
 import { getTranslations } from 'next-intl/server';
+import { Link } from '@/i18n/navigation';
 
 const WHATSAPP = process.env.NEXT_PUBLIC_WHATSAPP_URL;
 const INSTAGRAM = process.env.NEXT_PUBLIC_INSTAGRAM_URL;
@@ -23,6 +24,14 @@ export default async function Footer() {
             {WHATSAPP && <li><a href={WHATSAPP} rel="noopener noreferrer" target="_blank">{tw('label')}</a></li>}
             {INSTAGRAM && <li><a href={INSTAGRAM} rel="noopener noreferrer" target="_blank">{ti('button')}</a></li>}
             {EMAIL && <li><a href={`mailto:${EMAIL}`}>{EMAIL}</a></li>}
+          </ul>
+        </div>
+        <div>
+          <h3>{t('legal')}</h3>
+          <ul>
+            <li><Link href="/privacy">{t('privacy')}</Link></li>
+            <li><Link href="/cookies">{t('cookies')}</Link></li>
+            <li><Link href="/terms">{t('terms')}</Link></li>
           </ul>
         </div>
       </div>
