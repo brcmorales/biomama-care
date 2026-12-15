@@ -41,6 +41,11 @@ enum ConsentType {
   HEALTH_DATA
 }
 
+enum AuthTokenType {
+  EMAIL_VERIFY
+  PASSWORD_RESET
+}
+
 enum PaymentStatus {
   PENDING
   PAID
@@ -68,6 +73,7 @@ model User {
   appointments Appointment[]
   consents     Consent[]
   auditLogs    AuditLog[]
+  authTokens   AuthToken[]
 }
 
 model Session {
@@ -198,4 +204,20 @@ model AuditLog {
   ip       String?
 
   actor User? @relation(fields: [actorId], references: [id])
+}
+
+// One-time links sent by e-mail. Only a SHA-256 hash of the token is stored, so a database leak
+// does not expose usable links. Tokens expire and can be used once.
+model AuthToken {
+  id        String        @id @default(uuid()) @db.Uuid
+  userId    String        @db.Uuid
+  type      AuthTokenType
+  tokenHash String        @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime      @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, type])
 }

@@ -33,7 +33,7 @@ export const getSessionUser = cache(async () => {
     const session = await db.session.findUnique({
       where: { tokenHash: hashToken(token) },
       include: {
-        user: { select: { id: true, email: true, fullName: true, role: true, language: true, deletedAt: true } },
+        user: { select: { id: true, email: true, fullName: true, role: true, language: true, emailVerifiedAt: true, deletedAt: true } },
       },
     });
     if (!session || session.expiresAt < new Date() || session.user.deletedAt) return null;

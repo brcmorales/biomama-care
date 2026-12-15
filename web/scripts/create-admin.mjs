@@ -27,7 +27,7 @@ try {
   const existing = await db.user.findUnique({ where: { email } });
   if (existing) {
     if (existing.role === 'ADMIN') { console.log('This account is already an admin.'); process.exit(0); }
-    await db.user.update({ where: { id: existing.id }, data: { role: 'ADMIN' } });
+    await db.user.update({ where: { id: existing.id }, data: { role: 'ADMIN', emailVerifiedAt: existing.emailVerifiedAt ?? new Date() } });
     await db.auditLog.create({ data: { actorId: existing.id, action: 'admin.promoted', entity: 'User', entityId: existing.id } });
     console.log('Existing account promoted to admin (password unchanged).');
   } else {
@@ -38,7 +38,7 @@ try {
     if (password.length < 14 || password.length > 128) { console.error('Password must have 14 to 128 characters.'); process.exit(1); }
     if (password !== confirm) { console.error('Passwords do not match.'); process.exit(1); }
     const passwordHash = await hash(password, { memoryCost: 19456, timeCost: 2, parallelism: 1 });
-    const user = await db.user.create({ data: { email, fullName, passwordHash, role: 'ADMIN', language: 'en' } });
+    const user = await db.user.create({ data: { email, fullName, passwordHash, role: 'ADMIN', language: 'en', emailVerifiedAt: new Date() } });
     await db.auditLog.create({ data: { actorId: user.id, action: 'admin.created', entity: 'User', entityId: user.id } });
     console.log('Admin created. You can now log in on the website.');
   }

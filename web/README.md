@@ -33,6 +33,14 @@ The server re-checks every slot, the database refuses overlaps, clients can only
 Calendar setup: Google OAuth (`npm run google:auth`, then `GOOGLE_*` variables in `.env` / Netlify). Without them the site works with weekly hours only.
 If Google is unreachable, booking pauses instead of risking a double booking.
 
+## Password reset and e-mail confirmation (phase 3)
+`/forgot-password`, `/reset-password`, `/verify-email`. One-time tokens (random 32 bytes, only the SHA-256 hash is stored,
+reset valid 1 h, confirmation 24 h, single use, 1 new link per minute). Resetting logs out every device.
+Confirming needs a button press, so mail scanners cannot burn the link. Booking requires a confirmed e-mail
+**only when an e-mail service is configured** (`RESEND_API_KEY`, `EMAIL_FROM`, `SITE_URL`). Without it, links are
+printed in the local server console (dev only) and nobody is blocked.
+After pulling this phase run: `npx prisma migrate dev --name auth_tokens` (answer NO if it ever offers to reset the database).
+
 ## Security notes
 - Passwords: Argon2id. Sessions: random token, only its SHA-256 stored; HttpOnly/Secure/SameSite=Lax cookie.
 - Lockout after 5 failed logins (15 min); generic login error; redirect allowlist.

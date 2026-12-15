@@ -223,8 +223,29 @@
       "invalid": "E-mail ou senha incorretos, ou a conta está temporariamente bloqueada.",
       "validation": "Confira o formulário: nome, um e-mail válido e uma senha de pelo menos 12 caracteres.",
       "emailTaken": "Este e-mail já está cadastrado. Tente entrar.",
-      "consent": "Aceite a Política de Privacidade para continuar."
-    }
+      "consent": "Aceite a Política de Privacidade para continuar.",
+      "reset_validation": "Use uma senha com pelo menos 12 caracteres.",
+      "reset_mismatch": "As duas senhas não são iguais.",
+      "reset_invalid": "Este link é inválido ou expirou. Peça um novo."
+    },
+    "forgotLink": "Esqueceu a senha?",
+    "forgotTitle": "Redefinir sua senha",
+    "forgotIntro": "Digite seu e-mail e, se existir uma conta, enviaremos um link para você escolher uma nova senha.",
+    "forgotSubmit": "Enviar link",
+    "forgotSent": "Se esse e-mail estiver cadastrado, um link de redefinição está a caminho. Ele vale por 1 hora. Veja também a caixa de spam.",
+    "resetTitle": "Escolha uma nova senha",
+    "resetIntro": "Escolha uma nova senha. Você será desconectada de todos os aparelhos.",
+    "newPassword": "Nova senha",
+    "confirmPassword": "Repita a nova senha",
+    "resetSubmit": "Salvar nova senha",
+    "resetDone": "Senha atualizada. Entre com a nova senha.",
+    "verifyTitle": "Confirme seu e-mail",
+    "verifyIntro": "Aperte o botão para confirmar este endereço de e-mail.",
+    "verifyButton": "Confirmar meu e-mail",
+    "verifyInvalid": "Este link é inválido ou expirou. Entre na sua conta e peça um novo.",
+    "verifiedDone": "E-mail confirmado. Agora você pode entrar e agendar.",
+    "registered": "Conta criada. Entre para continuar.",
+    "registeredEmail": "Conta criada. Enviamos um e-mail para confirmar seu endereço: você vai precisar dele para agendar. Depois, entre."
   },
   "booking": {
     "title": "Agende seu atendimento",
@@ -251,8 +272,14 @@
       "invalid": "Algo deu errado com o pedido. Tente novamente.",
       "tooLate": "Este atendimento começa em menos de 24 horas e não pode ser cancelado online. Envie uma mensagem.",
       "notFound": "Não encontramos esse atendimento.",
-      "calendarDown": "A agenda está temporariamente indisponível. Tente novamente em alguns minutos."
-    }
+      "calendarDown": "A agenda está temporariamente indisponível. Tente novamente em alguns minutos.",
+      "verify": "Confirme seu e-mail antes de agendar."
+    },
+    "verifyTitle": "Confirme seu e-mail primeiro",
+    "verifyText": "Enviamos um link para confirmar seu e-mail. Abra-o e volte aqui para agendar. Não chegou? Envie de novo.",
+    "resend": "Enviar o link de novo",
+    "verificationSent": "Se seu e-mail ainda não estiver confirmado, um novo link está a caminho.",
+    "verifiedOk": "E-mail confirmado. Agora você pode agendar."
   },
   "footer": {
     "about": "Apoiando famílias em Dublin, em inglês e português.",

@@ -1,4 +1,5 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { resendVerificationAction } from '@/actions/account';
 import { bookAppointmentAction, cancelAppointmentAction } from '@/actions/booking';
 import { Link, redirect } from '@/i18n/navigation';
 import { ACTIVE_STATUSES, getAvailableSlots, type DaySlots } from '@/lib/availability';
@@ -6,8 +7,9 @@ import { db } from '@/lib/db';
 import { listServices } from '@/lib/services';
 import { getSessionUser } from '@/lib/session';
 import { TZ } from '@/lib/time';
+import { emailVerificationRequired } from '@/lib/verification';
 
-const ERRORS = ['taken', 'limit', 'invalid', 'tooLate', 'notFound', 'calendarDown'] as const;
+const ERRORS = ['taken', 'limit', 'invalid', 'tooLate', 'notFound', 'calendarDown', 'verify'] as const;
 const MAX_DAYS_SHOWN = 21;
 
 export default async function BookingPage({
@@ -15,7 +17,7 @@ export default async function BookingPage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ service?: string; error?: string; booked?: string; cancelled?: string }>;
+  searchParams: Promise<{ service?: string; error?: string; booked?: string; cancelled?: string; verified?: string; verification?: string }>;
 }) {
   const { locale } = await params;
   const sp = await searchParams;
@@ -38,7 +40,8 @@ export default async function BookingPage({
     }),
   ]);
 
-  const selected = services.find((s) => s.slug === sp.service);
+  const needsVerify = user!.role === 'CLIENT' && emailVerificationRequired() && !user!.emailVerifiedAt;
+  const selected = needsVerify ? undefined : services.find((s) => s.slug === sp.service);
   let days: DaySlots[] = [];
   let calendarDown = false;
   if (selected) {
@@ -63,6 +66,8 @@ export default async function BookingPage({
         <p className="lead">{t('intro')}</p>
 
         {sp.booked && <p className="okmsg" role="status">{t('booked')}</p>}
+        {sp.verified && <p className="okmsg" role="status">{t('verifiedOk')}</p>}
+        {sp.verification && <p className="okmsg" role="status">{t('verificationSent')}</p>}
         {sp.cancelled && <p className="okmsg" role="status">{t('cancelled')}</p>}
         {error && <p className="error" role="alert">{t(`errors.${error}`)}</p>}
 
@@ -85,6 +90,17 @@ export default async function BookingPage({
           </div>
         )}
 
+        {needsVerify && (
+          <div className="card" style={{ marginTop: '2rem' }}>
+            <h2 style={{ fontSize: '1.4rem' }}>{t('verifyTitle')}</h2>
+            <p>{t('verifyText')}</p>
+            <form action={resendVerificationAction}>
+              <button className="btn small" type="submit">{t('resend')}</button>
+            </form>
+          </div>
+        )}
+
+        {!needsVerify && <>
         <h2 style={{ fontSize: '1.4rem', marginTop: '2.5rem' }}>{t('chooseService')}</h2>
         <div className="grid cols-3">
           {services.map((s) => (
@@ -121,6 +137,7 @@ export default async function BookingPage({
             <p className="note">{t('paymentNote')}</p>
           </div>
         )}
+        </>}
       </div>
     </section>
   );

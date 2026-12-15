@@ -7,6 +7,7 @@ import { ACTIVE_STATUSES, CANCEL_NOTICE_HOURS, MAX_ACTIVE_PER_CLIENT, getAvailab
 import { db } from '@/lib/db';
 import { createCalendarEvent, deleteCalendarEvent } from '@/lib/google-calendar';
 import { getSessionUser } from '@/lib/session';
+import { emailVerificationRequired } from '@/lib/verification';
 
 // These actions never return data: they always redirect back to /booking with a short status code.
 function backTo(locale: string, query: Record<string, string>): never {
@@ -19,6 +20,8 @@ export async function bookAppointmentAction(formData: FormData): Promise<void> {
   const locale = await getLocale();
   const user = await getSessionUser();
   if (!user) return redirect({ href: { pathname: '/login', query: { next: '/booking' } }, locale });
+
+  if (user.role === 'CLIENT' && emailVerificationRequired() && !user.emailVerifiedAt) return backTo(locale, { error: 'verify' });
 
   const parsed = bookSchema.safeParse({ serviceId: formData.get('serviceId'), startsAt: formData.get('startsAt') });
   if (!parsed.success) return backTo(locale, { error: 'invalid' });

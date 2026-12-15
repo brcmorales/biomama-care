@@ -223,8 +223,29 @@
       "invalid": "Email or password is incorrect, or the account is temporarily locked.",
       "validation": "Please check the form: name, a valid email and a password of at least 12 characters.",
       "emailTaken": "This email is already registered. Try logging in.",
-      "consent": "Please accept the Privacy Policy to continue."
-    }
+      "consent": "Please accept the Privacy Policy to continue.",
+      "reset_validation": "Please use a password of at least 12 characters.",
+      "reset_mismatch": "The two passwords do not match.",
+      "reset_invalid": "This link is invalid or has expired. Please request a new one."
+    },
+    "forgotLink": "Forgot your password?",
+    "forgotTitle": "Reset your password",
+    "forgotIntro": "Enter your email and, if an account exists, we will send you a link to choose a new password.",
+    "forgotSubmit": "Send reset link",
+    "forgotSent": "If that email is registered, a reset link is on its way. It is valid for 1 hour. Check your spam folder too.",
+    "resetTitle": "Choose a new password",
+    "resetIntro": "Pick a new password. You will be logged out of all devices.",
+    "newPassword": "New password",
+    "confirmPassword": "Repeat new password",
+    "resetSubmit": "Save new password",
+    "resetDone": "Password updated. Please log in with your new password.",
+    "verifyTitle": "Confirm your email",
+    "verifyIntro": "Press the button to confirm this email address.",
+    "verifyButton": "Confirm my email",
+    "verifyInvalid": "This link is invalid or has expired. Log in and ask for a new one.",
+    "verifiedDone": "Email confirmed. You can now log in and book.",
+    "registered": "Account created. Please log in.",
+    "registeredEmail": "Account created. We sent you an email to confirm your address: you will need it to book. Then log in."
   },
   "booking": {
     "title": "Book your session",
@@ -251,8 +272,14 @@
       "invalid": "Something went wrong with that request. Please try again.",
       "tooLate": "This appointment starts in less than 24 hours, so it cannot be cancelled online. Please message us.",
       "notFound": "We could not find that appointment.",
-      "calendarDown": "The calendar is temporarily unavailable. Please try again in a few minutes."
-    }
+      "calendarDown": "The calendar is temporarily unavailable. Please try again in a few minutes.",
+      "verify": "Please confirm your email before booking."
+    },
+    "verifyTitle": "Please confirm your email first",
+    "verifyText": "We sent you a link to confirm your email. Open it, then come back here to book. Did not arrive? Send it again.",
+    "resend": "Send the link again",
+    "verificationSent": "If your email is not confirmed yet, a new link is on its way.",
+    "verifiedOk": "Email confirmed. You can book now."
   },
   "footer": {
     "about": "Supporting families in Dublin, in English and Portuguese.",

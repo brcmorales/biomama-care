@@ -7,6 +7,7 @@ import { redirect } from '@/i18n/navigation';
 import { db } from '@/lib/db';
 import { getDummyHash, hashPassword, verifyPassword } from '@/lib/password';
 import { createSession, destroySession } from '@/lib/session';
+import { sendVerificationEmail } from '@/lib/verification';
 
 export type FormState = { error?: 'validation' | 'invalid' | 'emailTaken' | 'consent' };
 
@@ -46,8 +47,9 @@ export async function registerAction(_prev: FormState, formData: FormData): Prom
   const { fullName, email, phone, password } = parsed.data;
   const passwordHash = await hashPassword(password);
 
+  let created: { id: string; email: string; language: string };
   try {
-    await db.user.create({
+    created = await db.user.create({
       data: {
         email,
         passwordHash,
@@ -57,6 +59,7 @@ export async function registerAction(_prev: FormState, formData: FormData): Prom
         role: 'CLIENT', // never taken from the request
         consents: { create: [{ type: 'PRIVACY', version: process.env.PRIVACY_VERSION ?? 'draft-1' }] },
       },
+      select: { id: true, email: true, language: true },
     });
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
@@ -66,7 +69,14 @@ export async function registerAction(_prev: FormState, formData: FormData): Prom
     throw error;
   }
 
-  redirect({ href: '/login', locale });
+  // A failed e-mail must never break sign-up: the client can ask for a new link later.
+  try {
+    await sendVerificationEmail(created);
+  } catch (error) {
+    console.error('verification e-mail failed', error);
+  }
+
+  redirect({ href: { pathname: '/login', query: { registered: '1' } }, locale });
   return {};
 }
 
