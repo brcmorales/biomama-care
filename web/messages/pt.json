@@ -303,6 +303,7 @@
     "title": "Painel administrativo",
     "nav": {
       "dashboard": "Visão geral",
+      "appointments": "Agendamentos",
       "services": "Serviços e valores",
       "availability": "Horários de atendimento"
     },
@@ -372,6 +373,28 @@
       "blockEnd": "Fim",
       "reason": "Motivo (opcional)",
       "addBlock": "Bloquear este horário"
+    },
+    "appts": {
+      "title": "Agendamentos",
+      "intro": "Todas as marcações feitas no site. Horários de Dublin.",
+      "filters": {
+        "upcoming": "Próximos",
+        "past": "Passados",
+        "cancelled": "Cancelados"
+      },
+      "empty": "Nada para mostrar por aqui ainda.",
+      "contact": "Contacto",
+      "actions": "Ações",
+      "cancel": "Cancelar",
+      "confirm": "Cancelar este agendamento? O horário voltará a ficar disponível e será removido do Google Agenda.",
+      "cancelledOk": "Agendamento cancelado.",
+      "calendarFailed": "O agendamento foi cancelado, mas o evento do Google Agenda não pôde ser removido. Apague-o manualmente.",
+      "errors": {
+        "invalid": "Algo correu mal com este pedido.",
+        "notFound": "Este agendamento não foi encontrado ou já estava cancelado."
+      },
+      "limitNote": "A mostrar os {n} agendamentos mais recentes.",
+      "notifyNote": "As clientes ainda não são avisadas automaticamente. Depois de cancelar, avise a cliente (e-mail ou mensagem)."
     }
   },
   "legal": {

@@ -3,8 +3,11 @@
 import { revalidatePath } from 'next/cache';
 import { getLocale } from 'next-intl/server';
 import { z } from 'zod';
+import { redirect } from '@/i18n/navigation';
+import { ACTIVE_STATUSES } from '@/lib/availability';
 import { requireAdmin } from '@/lib/auth';
 import { db } from '@/lib/db';
+import { deleteCalendarEvent } from '@/lib/google-calendar';
 import { parseDublinLocal } from '@/lib/time';
 
 export type AdminFormState = { ok?: boolean; error?: 'validation' | 'price' };
@@ -102,4 +105,34 @@ export async function deleteAvailabilityBlockAction(formData: FormData): Promise
   await db.availabilityBlock.deleteMany({ where: { id: id.data } });
   await db.auditLog.create({ data: { actorId: admin.id, action: 'block.delete', entity: 'AvailabilityBlock', entityId: id.data } });
   revalidatePath('/', 'layout');
+}
+
+
+// ---------- Appointments ----------
+// The professional cancels any active appointment (no 24h rule: she decides). Always redirects back to the list.
+export async function adminCancelAppointmentAction(formData: FormData): Promise<void> {
+  const locale = await getLocale();
+  const admin = await requireAdmin(locale); // server actions are public HTTP endpoints: re-check the role here
+  const back = (query: Record<string, string>): never => redirect({ href: { pathname: '/admin/appointments', query }, locale });
+
+  const id = z.string().uuid().safeParse(formData.get('id'));
+  if (!id.success) return back({ error: 'invalid' });
+
+  // updateMany with the status filter: the change is atomic, so a double click cancels only once.
+  const result = await db.appointment.updateMany({ where: { id: id.data, status: { in: ACTIVE_STATUSES } }, data: { status: 'CANCELLED' } });
+  if (result.count === 0) return back({ error: 'notFound' });
+
+  await db.auditLog.create({ data: { actorId: admin.id, action: 'appointment.cancel.admin', entity: 'Appointment', entityId: id.data } });
+  revalidatePath('/', 'layout'); // before any redirect: redirect() ends the function
+
+  const appointment = await db.appointment.findUnique({ where: { id: id.data }, select: { calendarEventId: true } });
+  if (appointment?.calendarEventId) {
+    try {
+      await deleteCalendarEvent(appointment.calendarEventId);
+    } catch (error) {
+      console.error('calendar event deletion failed', error);
+      return back({ cancelled: '1', calendar: 'failed' });
+    }
+  }
+  return back({ cancelled: '1' });
 }

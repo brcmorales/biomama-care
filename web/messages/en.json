@@ -303,6 +303,7 @@
     "title": "Admin panel",
     "nav": {
       "dashboard": "Dashboard",
+      "appointments": "Appointments",
       "services": "Services & prices",
       "availability": "Opening hours"
     },
@@ -372,6 +373,28 @@
       "blockEnd": "Ends",
       "reason": "Reason (optional)",
       "addBlock": "Block this time"
+    },
+    "appts": {
+      "title": "Appointments",
+      "intro": "All bookings made on the website. Times are Dublin time.",
+      "filters": {
+        "upcoming": "Upcoming",
+        "past": "Past",
+        "cancelled": "Cancelled"
+      },
+      "empty": "Nothing to show here yet.",
+      "contact": "Contact",
+      "actions": "Actions",
+      "cancel": "Cancel",
+      "confirm": "Cancel this appointment? The time will become available again and it will be removed from Google Calendar.",
+      "cancelledOk": "Appointment cancelled.",
+      "calendarFailed": "The appointment was cancelled, but the Google Calendar event could not be removed. Please delete it by hand.",
+      "errors": {
+        "invalid": "Something went wrong with that request.",
+        "notFound": "That appointment was not found or was already cancelled."
+      },
+      "limitNote": "Showing the latest {n} appointments.",
+      "notifyNote": "Clients are not told automatically yet. After cancelling, please let the client know (e-mail or message)."
     }
   },
   "legal": {
