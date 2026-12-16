@@ -1,18 +1,13 @@
 'use server';
 
-import { Prisma } from '@prisma/client';
 import { getLocale } from 'next-intl/server';
 import { z } from 'zod';
 import { redirect } from '@/i18n/navigation';
-import { db } from '@/lib/db';
-import { getDummyHash, hashPassword, verifyPassword } from '@/lib/password';
+import { registerClient } from '@/lib/accounts';
+import { checkCredentials } from '@/lib/credentials';
 import { createSession, destroySession } from '@/lib/session';
-import { sendVerificationEmail } from '@/lib/verification';
 
 export type FormState = { error?: 'validation' | 'invalid' | 'emailTaken' | 'consent' };
-
-const MAX_FAILED_LOGINS = 5;
-const LOCK_MINUTES = 15;
 
 // Only allow redirects to known internal pages (prevents open redirects).
 const SAFE_NEXT = new Set(['/booking', '/admin']);
@@ -44,37 +39,9 @@ export async function registerAction(_prev: FormState, formData: FormData): Prom
   });
   if (!parsed.success) return { error: 'validation' };
 
-  const { fullName, email, phone, password } = parsed.data;
-  const passwordHash = await hashPassword(password);
-
-  let created: { id: string; email: string; language: string; fullName: string };
-  try {
-    created = await db.user.create({
-      data: {
-        email,
-        passwordHash,
-        fullName,
-        phone,
-        language: locale,
-        role: 'CLIENT', // never taken from the request
-        consents: { create: [{ type: 'PRIVACY', version: process.env.PRIVACY_VERSION ?? 'draft-1' }] },
-      },
-      select: { id: true, email: true, language: true, fullName: true },
-    });
-  } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
-      // TODO: once e-mail verification exists, answer generically to avoid revealing registered e-mails.
-      return { error: 'emailTaken' };
-    }
-    throw error;
-  }
-
-  // A failed e-mail must never break sign-up: the client can ask for a new link later.
-  try {
-    await sendVerificationEmail(created, { welcome: true });
-  } catch (error) {
-    console.error('verification e-mail failed', error);
-  }
+  const result = await registerClient({ ...parsed.data, language: locale });
+  // TODO: answer generically once e-mail sending is live, to avoid revealing registered e-mails.
+  if (!result.ok) return { error: result.error };
 
   redirect({ href: { pathname: '/login', query: { registered: '1' } }, locale });
   return {};
@@ -85,32 +52,10 @@ export async function loginAction(_prev: FormState, formData: FormData): Promise
   const parsed = loginSchema.safeParse({ email: formData.get('email'), password: formData.get('password') });
   if (!parsed.success) return { error: 'invalid' };
 
-  const { email, password } = parsed.data;
-  const user = await db.user.findUnique({ where: { email } });
-  const now = new Date();
-  const locked = !!user?.lockedUntil && user.lockedUntil > now;
+  // Same generic message for unknown e-mail, wrong password and locked account.
+  const user = await checkCredentials(parsed.data.email, parsed.data.password);
+  if (!user) return { error: 'invalid' };
 
-  const passwordOk =
-    user && !locked && !user.deletedAt
-      ? await verifyPassword(user.passwordHash, password)
-      : (await verifyPassword(await getDummyHash(), password), false);
-
-  if (!user || !passwordOk) {
-    if (user && !locked) {
-      const failed = user.failedLogins + 1;
-      await db.user.update({
-        where: { id: user.id },
-        data:
-          failed >= MAX_FAILED_LOGINS
-            ? { failedLogins: 0, lockedUntil: new Date(now.getTime() + LOCK_MINUTES * 60_000) }
-            : { failedLogins: failed },
-      });
-    }
-    // Same message for unknown e-mail, wrong password and locked account.
-    return { error: 'invalid' };
-  }
-
-  await db.user.update({ where: { id: user.id }, data: { failedLogins: 0, lockedUntil: null } });
   await createSession(user.id);
   const next = safeNext(formData.get('next'));
   // Never let a client reach /admin through the redirect: the page itself enforces the role anyway.
