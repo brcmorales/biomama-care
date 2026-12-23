@@ -223,7 +223,7 @@
     "haveAccount": "Already registered?",
     "secureNote": "Passwords are stored as secure hashes. Read our privacy policy for details.",
     "errors": {
-      "invalid": "Email or password is incorrect, or the account is temporarily locked.",
+      "invalid": "Email, password or administrator code is incorrect, or the account is temporarily locked.",
       "validation": "Please check the form: name, a valid email and a password of at least 12 characters.",
       "emailTaken": "This email is already registered. Try logging in.",
       "consent": "Please confirm that you have read the Privacy Policy.",
@@ -250,7 +250,9 @@
     "verifiedDone": "Email confirmed. You can now log in and book.",
     "registered": "If we can create an account for that address, check your inbox. If you already have an account, log in or reset your password.",
     "registeredEmail": "If we can create an account for that address, check your inbox. If you already have an account, log in or reset your password.",
-    "verifySignIn": "Sign in to the same account first, then reopen the email link."
+    "verifySignIn": "Sign in to the same account first, then reopen the email link.",
+    "mfaCode": "Authenticator code",
+    "mfaHint": "Required for administrators only. Enter the current 6-digit code from your authenticator app."
   },
   "booking": {
     "title": "Book your session",

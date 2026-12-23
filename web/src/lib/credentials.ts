@@ -3,20 +3,23 @@ import { db } from './db';
 import { getDummyHash, verifyPassword } from './password';
 import { lockAuthUser } from './auth-user-lock';
 import { issueSessionToken } from './session';
+import { adminMfaRequired, checkAdminMfa } from './admin-mfa';
 
 const MAX_FAILED_LOGINS = 5;
 const LOCK_MINUTES = 15;
 
+type LoginOptions = { channel: 'browser' | 'api'; mfaCode?: string };
 const userSelect = {
   id: true, email: true, fullName: true, role: true, language: true,
   emailVerifiedAt: true, passwordHash: true, failedLogins: true, lockedUntil: true,
   deletedAt: true,
+  mfaEnabled: true, mfaSecretEncrypted: true, mfaLastCounter: true,
 } as const;
 
-// Verify outside the lock (Argon2 is expensive), then re-read under a row lock.
-// The session is created in the SAME transaction, so a concurrent password reset
-// cannot issue a session authenticated by an already-replaced password.
-export async function checkCredentials(email: string, password: string) {
+// Verify the password outside the lock (Argon2 is expensive), then re-read under
+// a row lock. TOTP replay prevention, failed-attempt tracking and session creation
+// happen in the SAME transaction. Reset/rotation uses the identical user row lock.
+export async function checkCredentials(email: string, password: string, options: LoginOptions) {
   const user = await db.user.findUnique({ where: { email }, select: userSelect });
   const locked = !!user?.lockedUntil && user.lockedUntil > new Date();
 
@@ -33,7 +36,13 @@ export async function checkCredentials(email: string, password: string) {
     if (!current || current.deletedAt || current.passwordHash !== user.passwordHash ||
         (current.lockedUntil && current.lockedUntil > now)) return null;
 
-    if (!passwordOk) {
+    // The mobile API is for clients only. Do not mint an admin bearer token.
+    if (current.role === 'ADMIN' && options.channel !== 'browser') return null;
+
+    const requiresMfa = current.role === 'ADMIN' && adminMfaRequired(current.mfaEnabled);
+    const counter = passwordOk && requiresMfa ? checkAdminMfa(current, options.mfaCode, now.getTime()) : null;
+
+    if (!passwordOk || (requiresMfa && counter === null)) {
       const failed = current.failedLogins + 1;
       await tx.user.update({
         where: { id: current.id },
@@ -44,9 +53,19 @@ export async function checkCredentials(email: string, password: string) {
       return null;
     }
 
-    await tx.user.update({ where: { id: current.id }, data: { failedLogins: 0, lockedUntil: null } });
-    const session = await issueSessionToken(tx, current.id, current.role);
-    const { passwordHash: _hash, failedLogins: _failures, lockedUntil: _lock, deletedAt: _deleted, ...publicUser } = current;
+    await tx.user.update({
+      where: { id: current.id },
+      data: {
+        failedLogins: 0, lockedUntil: null,
+        ...(counter !== null ? { mfaLastCounter: counter } : {}),
+      },
+    });
+    const session = await issueSessionToken(tx, current.id, current.role, counter !== null ? now : null);
+    // Construct a strict allowlist; never spread MFA secrets/counter into a response.
+    const publicUser = {
+      id: current.id, email: current.email, fullName: current.fullName,
+      role: current.role, language: current.language, emailVerifiedAt: current.emailVerifiedAt,
+    };
     return { user: publicUser, ...session };
   });
 }

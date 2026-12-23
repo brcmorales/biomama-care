@@ -15,7 +15,7 @@ export async function POST(request: Request) {
   if (!parsed.success) return fail('invalid', 401); // same answer as a wrong password
 
   if (!await authAttemptAllowed('login', parsed.data.email, request.headers)) return fail('invalid', 401);
-  const credentials = await checkCredentials(parsed.data.email, parsed.data.password);
+  const credentials = await checkCredentials(parsed.data.email, parsed.data.password, { channel: 'api' });
   if (!credentials) return fail('invalid', 401);
 
   return ok({ token: credentials.token, expiresAt: credentials.expiresAt.toISOString(), user: publicUser(credentials.user) });

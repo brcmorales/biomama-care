@@ -49,6 +49,13 @@ export default function AuthForm({ mode, action, next }: Props) {
         />
         {isRegister && <p className="hint">{t('passwordHint')}</p>}
       </div>
+      {!isRegister && (
+        <div className="field">
+          <label htmlFor="mfaCode">{t('mfaCode')}</label>
+          <input id="mfaCode" name="mfaCode" type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} />
+          <p className="hint">{t('mfaHint')}</p>
+        </div>
+      )}
       {isRegister && (
         <label className="check">
           <input type="checkbox" name="acceptPrivacy" required />

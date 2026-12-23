@@ -4,6 +4,7 @@ import type { Prisma, Role } from '@prisma/client';
 import { cache } from 'react';
 import { cookies } from 'next/headers';
 import { db } from './db';
+import { adminMfaEnrollmentUsable, adminMfaRequired } from './admin-mfa';
 
 const COOKIE_NAME = 'bc_session';
 const CLIENT_TTL_MS = 1000 * 60 * 60 * 24 * 14;
@@ -15,16 +16,19 @@ export type IssuedSession = { token: string; expiresAt: Date };
 
 // Must run inside a transaction holding the account row lock. Roles are read
 // from the database by the login caller, not accepted from the browser.
-export async function issueSessionToken(tx: Prisma.TransactionClient, userId: string, role: Role): Promise<IssuedSession> {
+export async function issueSessionToken(tx: Prisma.TransactionClient, userId: string, role: Role, mfaVerifiedAt: Date | null): Promise<IssuedSession> {
+  if (role === 'ADMIN' && process.env.NODE_ENV === 'production' && !mfaVerifiedAt) {
+    throw new Error('Refusing administrative session without MFA');
+  }
   const token = randomBytes(32).toString('base64url');
   const now = new Date();
   const expiresAt = new Date(now.getTime() + (role === 'ADMIN' ? ADMIN_TTL_MS : CLIENT_TTL_MS));
   await tx.session.deleteMany({ where: { userId, expiresAt: { lte: now } } });
-  await tx.session.create({ data: { tokenHash: hashToken(token), userId, expiresAt } });
+  await tx.session.create({ data: { tokenHash: hashToken(token), userId, expiresAt, mfaVerifiedAt } });
   return { token, expiresAt };
 }
 
-const sessionUserSelect = { id: true, email: true, fullName: true, role: true, language: true, emailVerifiedAt: true, deletedAt: true } as const;
+const sessionUserSelect = { id: true, email: true, fullName: true, role: true, language: true, emailVerifiedAt: true, deletedAt: true, mfaEnabled: true, mfaSecretEncrypted: true } as const;
 
 export async function userFromToken(token: string) {
   if (!TOKEN_PATTERN.test(token)) return null;
@@ -34,8 +38,13 @@ export async function userFromToken(token: string) {
   });
   if (!session || session.expiresAt <= new Date() || session.user.deletedAt) return null;
   // Cap existing admin sessions as well, including sessions issued before this change.
-  if (session.user.role === 'ADMIN' && Date.now() - session.createdAt.getTime() >= ADMIN_TTL_MS) return null;
-  return session.user;
+  if (session.user.role === 'ADMIN') {
+    if (Date.now() - session.createdAt.getTime() >= ADMIN_TTL_MS) return null;
+    if (adminMfaRequired(session.user.mfaEnabled) &&
+        (!session.mfaVerifiedAt || !adminMfaEnrollmentUsable(session.user))) return null;
+  }
+  const { mfaEnabled: _enabled, mfaSecretEncrypted: _secret, ...user } = session.user;
+  return user;
 }
 
 export async function revokeSessionToken(token: string): Promise<void> {

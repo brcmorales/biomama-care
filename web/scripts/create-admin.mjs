@@ -40,7 +40,7 @@ try {
     const passwordHash = await hash(password, { memoryCost: 19456, timeCost: 2, parallelism: 1 });
     const user = await db.user.create({ data: { email, fullName, passwordHash, role: 'ADMIN', language: 'en', emailVerifiedAt: new Date() } });
     await db.auditLog.create({ data: { actorId: user.id, action: 'admin.created', entity: 'User', entityId: user.id } });
-    console.log('Admin created. You can now log in on the website.');
+    console.log('Admin created. Enroll MFA with npm run admin:mfa -- enroll before production login.');
   }
 } finally {
   await db.$disconnect();

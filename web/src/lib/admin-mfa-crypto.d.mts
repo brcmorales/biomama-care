@@ -1,0 +1,10 @@
+export const TOTP_PERIOD_SECONDS: number;
+export const TOTP_DIGITS: number;
+export const TOTP_CODE_PATTERN: RegExp;
+export function parseMfaKey(raw: string | undefined): Buffer | null;
+export function generateMfaSecret(): Buffer;
+export function encodeBase32(bytes: Uint8Array): string;
+export function hotp(secret: Uint8Array, counter: bigint): string;
+export function matchingTotpCounter(secret: Uint8Array, code: string, lastCounter?: bigint | null, nowMs?: number): bigint | null;
+export function encryptMfaSecret(secret: Uint8Array, key: Uint8Array, userId: string): string;
+export function decryptMfaSecret(payload: string, key: Uint8Array, userId: string): Buffer;

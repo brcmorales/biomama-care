@@ -223,7 +223,7 @@
     "haveAccount": "Já tem cadastro?",
     "secureNote": "As senhas são armazenadas como hashes seguros. Consulte a política de privacidade para mais informações.",
     "errors": {
-      "invalid": "E-mail ou senha incorretos, ou a conta está temporariamente bloqueada.",
+      "invalid": "E-mail, senha ou código do administrador incorretos, ou a conta está temporariamente bloqueada.",
       "validation": "Confira o formulário: nome, um e-mail válido e uma senha de pelo menos 12 caracteres.",
       "emailTaken": "Este e-mail já está cadastrado. Tente entrar.",
       "consent": "Confirme que leu a Política de Privacidade.",
@@ -250,7 +250,9 @@
     "verifiedDone": "E-mail confirmado. Agora você pode entrar e agendar.",
     "registered": "Se pudermos criar uma conta para esse endereço, confira seu e-mail. Caso já tenha uma conta, entre ou redefina a senha.",
     "registeredEmail": "Se pudermos criar uma conta para esse endereço, confira seu e-mail. Caso já tenha uma conta, entre ou redefina a senha.",
-    "verifySignIn": "Entre primeiro na mesma conta e depois reabra o link do e-mail."
+    "verifySignIn": "Entre primeiro na mesma conta e depois reabra o link do e-mail.",
+    "mfaCode": "Código do autenticador",
+    "mfaHint": "Obrigatório apenas para administradores. Digite o código atual de 6 dígitos do seu aplicativo autenticador."
   },
   "booking": {
     "title": "Agende seu atendimento",

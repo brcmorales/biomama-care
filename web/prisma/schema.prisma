@@ -63,6 +63,8 @@ model User {
   language        String    @default("en")
   emailVerifiedAt DateTime?
   mfaEnabled      Boolean   @default(false)
+  mfaSecretEncrypted String? // AES-256-GCM, key held separately in server environment
+  mfaLastCounter BigInt? // monotone TOTP replay barrier
   failedLogins    Int       @default(0)
   lockedUntil     DateTime?
   createdAt       DateTime  @default(now())
@@ -82,6 +84,7 @@ model Session {
   userId    String   @db.Uuid
   expiresAt DateTime
   createdAt DateTime @default(now())
+  mfaVerifiedAt DateTime? // only set after an administrator TOTP succeeds
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 

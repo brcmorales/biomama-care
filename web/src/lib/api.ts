@@ -17,7 +17,8 @@ export async function apiUser(request: Request) {
   const token = bearerToken(request);
   if (!token) return null;
   try {
-    return await userFromToken(token);
+    const user = await userFromToken(token);
+    return user?.role === 'CLIENT' ? user : null;
   } catch {
     console.error('apiUser failed');
     return null;

@@ -26,6 +26,7 @@ const registerSchema = z.object({
 const loginSchema = z.object({
   email: z.string().trim().toLowerCase().email().max(254),
   password: z.string().min(1).max(128),
+  mfaCode: z.string().regex(/^\d{6}$/).optional(),
 });
 
 export async function registerAction(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -54,12 +55,12 @@ export async function registerAction(_prev: FormState, formData: FormData): Prom
 
 export async function loginAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const locale = await getLocale();
-  const parsed = loginSchema.safeParse({ email: formData.get('email'), password: formData.get('password') });
+  const parsed = loginSchema.safeParse({ email: formData.get('email'), password: formData.get('password'), mfaCode: formData.get('mfaCode') || undefined });
   if (!parsed.success) return { error: 'invalid' };
 
   // Same generic message for unknown e-mail, wrong password and locked account.
   if (!await authAttemptAllowed('login', parsed.data.email, await headers())) return { error: 'invalid' };
-  const credentials = await checkCredentials(parsed.data.email, parsed.data.password);
+  const credentials = await checkCredentials(parsed.data.email, parsed.data.password, { channel: 'browser', mfaCode: parsed.data.mfaCode });
   if (!credentials) return { error: 'invalid' };
 
   await createSession(credentials);

@@ -15,6 +15,8 @@ jobs:
       DATABASE_URL: postgresql://user:pass@localhost:5432/dummy
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -25,12 +27,46 @@ jobs:
       - run: npm run build
       - run: npm run test:smoke
       - run: npm audit --omit=dev --audit-level=high
+  postgres-integration:
+    # Disposable database; never use production credentials or data in CI.
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: biomama_test
+          POSTGRES_PASSWORD: biomama_test
+          POSTGRES_DB: biomama_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U biomama_test -d biomama_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    defaults:
+      run:
+        working-directory: web
+    env:
+      DATABASE_URL: postgresql://biomama_test:biomama_test@127.0.0.1:5432/biomama_test
+      BIOMAMA_INTEGRATION_TEST: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx prisma migrate deploy
+      - run: npm run test:integration
   secrets:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          persist-credentials: false
       - uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

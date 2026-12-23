@@ -1,0 +1,407 @@
+import { after, before, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createHash, createHmac, randomBytes, randomUUID } from 'node:crypto';
+import { existsSync, readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import ts from 'typescript';
+
+// Deliberately require the isolated CI fixture. No credentials for any external
+// service are used, and no global delete/truncate is performed.
+const raw = process.env.DATABASE_URL;
+assert.equal(process.env.BIOMAMA_INTEGRATION_TEST, '1', 'Explicit isolated PostgreSQL fixture required');
+const url = new URL(raw);
+assert.ok(['postgresql:', 'postgres:'].includes(url.protocol), 'PostgreSQL required');
+assert.equal(url.hostname, '127.0.0.1', 'Only a local fixture is allowed');
+assert.equal(url.pathname, '/biomama_test');
+assert.equal(url.username, 'biomama_test');
+assert.ok(!url.hash && (!url.search || url.search === '?schema=public'), 'Unexpected database connection options');
+
+const require = createRequire(import.meta.url);
+const { PrismaClient } = require('@prisma/client');
+const db = new PrismaClient({ datasourceUrl: raw });
+const root = fileURLToPath(new URL('../../src/', import.meta.url));
+const runId = randomUUID();
+const authSecret = randomBytes(32).toString('hex');
+const env = {
+  NODE_ENV: 'test',
+  AUTH_RATE_LIMIT_SECRET: authSecret,
+  ADMIN_MFA_KEY: randomBytes(32).toString('hex'),
+  TERMS_VERSION: 'integration-terms-v1',
+  HEALTH_CONSENT_VERSION: 'integration-health-v1',
+};
+const headers = () => new Headers();
+const hash = (s) => createHash('sha256').update(s).digest('hex');
+class Redirect extends Error {
+  constructor(target) { super('redirect'); this.target = target; }
+}
+class NotFound extends Error {}
+
+// Run the actual application modules against real PostgreSQL. Only Next's HTTP
+// request context/navigation boundaries are replaced: this is a data/application
+// integration test, not an end-to-end test of Next's routing, middleware or CSRF.
+const compiledSources = new Map();
+function requestLoader(token, { Clock = Date } = {}) {
+  const modules = new Map();
+  const boundary = {
+    'server-only': {},
+    'react': { cache: (fn) => fn },
+    'next-intl/server': { getLocale: async () => 'en' },
+    'next/headers': {
+      headers: async () => headers(),
+      cookies: async () => ({ get: (name) => name === 'bc_session' && token ? { value: token } : undefined }),
+    },
+    'next/navigation': { notFound: () => { throw new NotFound(); } },
+    'next/cache': { revalidatePath: () => {} },
+  };
+  function resolve(candidate) {
+    for (const filename of [candidate, candidate + '.ts', path.join(candidate, 'index.ts')]) {
+      if (existsSync(filename) && /\.(?:ts|mjs)$/.test(filename)) return filename;
+    }
+    throw new Error('Unresolved source dependency: ' + candidate);
+  }
+  function load(relativeOrAbsolute) {
+    const filename = resolve(path.resolve(root, relativeOrAbsolute));
+    if (filename.endsWith('.mjs')) return require(filename);
+    if (filename === path.join(root, 'lib/db.ts')) return { db };
+    if (filename === path.join(root, 'i18n/navigation.ts')) {
+      return { redirect: (target) => { throw new Redirect(target); } };
+    }
+    if (modules.has(filename)) return modules.get(filename).exports;
+    if (!compiledSources.has(filename)) {
+      compiledSources.set(filename, ts.transpileModule(readFileSync(filename, 'utf8'), {
+        compilerOptions: {
+          module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true,
+        },
+      }).outputText);
+    }
+    const mod = { exports: {} };
+    modules.set(filename, mod);
+    const dependency = (name) => {
+      if (Object.hasOwn(boundary, name)) return boundary[name];
+      if (name.startsWith('@/')) return load(name.slice(2));
+      if (name.startsWith('.')) return load(path.resolve(path.dirname(filename), name));
+      // All real HTTP integrations are disabled by the explicit synthetic environment.
+      return require(name);
+    };
+    const forbiddenFetch = async () => { throw new Error('External HTTP prohibited in database integration tests'); };
+    new Function('module', 'exports', 'require', 'process', 'Date', 'fetch', compiledSources.get(filename))(
+      mod, mod.exports, dependency, { env }, Clock, forbiddenFetch,
+    );
+    return mod.exports;
+  }
+  return load;
+}
+
+const fixture = { users: [], rules: [], bucketKeys: new Set(), service: null, slots: [] };
+async function syntheticUser(label) {
+  const user = await db.user.create({
+    data: {
+      email: `fixture-${runId}-${label}@example.invalid`,
+      fullName: 'Synthetic Fixture',
+      passwordHash: 'unused-test-hash',
+      role: 'CLIENT',
+      emailVerifiedAt: new Date(),
+    },
+  });
+  fixture.users.push(user);
+  const token = randomBytes(32).toString('base64url');
+  await db.session.create({
+    data: { userId: user.id, tokenHash: hash(token), expiresAt: new Date(Date.now() + 3600_000) },
+  });
+  return { ...user, token };
+}
+
+const plus = (date, minutes) => new Date(date.getTime() + minutes * 60_000);
+const form = (start, overrides = {}) => {
+  const values = {
+    serviceId: fixture.service.id,
+    startsAt: start.toISOString(),
+    quotedPrice: '5000',
+    quotedDuration: '60',
+    acceptTerms: 'on',
+    acceptHealth: 'on',
+    termsVersion: env.TERMS_VERSION,
+    healthConsentVersion: env.HEALTH_CONSENT_VERSION,
+    ...overrides,
+  };
+  const f = new FormData();
+  for (const [key, value] of Object.entries(values)) if (value !== undefined) f.set(key, value);
+  return f;
+};
+async function actionResult(action) {
+  try { await action(); } catch (error) {
+    if (error instanceof Redirect) {
+      assert.equal(error.target.locale, 'en');
+      return error.target.href;
+    }
+    throw error;
+  }
+  assert.fail('Expected the server action to redirect');
+}
+const book = (user, start, overrides) => actionResult(() =>
+  requestLoader(user.token)('actions/booking.ts').bookAppointmentAction(form(start, overrides)));
+const cancel = (user, id) => {
+  const f = new FormData();
+  f.set('id', id);
+  return actionResult(() => requestLoader(user.token)('actions/booking.ts').cancelAppointmentAction(f));
+};
+const booked = (result) => result?.pathname === '/booking' && result.query?.booked === '1';
+const err = (result) => result?.query?.error;
+const active = { in: ['PENDING', 'CONFIRMED'] };
+function expectedBucket(scope, account, timestamp) {
+  const windowStart = Math.floor(timestamp / 900000) * 900000;
+  return createHmac('sha256', authSecret).update(JSON.stringify([windowStart, `${scope}:account:${account}`])).digest('hex');
+}
+function trackBookingBucket(user) {
+  // Record adjacent windows so cleanup is safe even if a fixed window rolls over.
+  for (const delta of [-900000, 0, 900000]) fixture.bucketKeys.add(expectedBucket('booking', user.id, Date.now() + delta));
+}
+async function client(label) {
+  const user = await syntheticUser(label);
+  trackBookingBucket(user);
+  return user;
+}
+
+before(async () => {
+  const [identity] = await db.$queryRaw`SELECT current_database() AS db, current_user AS role`;
+  assert.equal(identity.db, 'biomama_test');
+  assert.equal(identity.role, 'biomama_test');
+  assert.equal(await db.user.count(), 0, 'Integration test requires a freshly migrated fixture DB');
+  assert.equal(await db.availabilityRule.count(), 0, 'Fixture DB must not contain existing schedule rules');
+
+  fixture.service = await db.service.create({ data: {
+    slug: `fixture-${runId}`, nameEn: 'Synthetic Service', namePt: 'Serviço fictício',
+    descriptionEn: 'Fixture only', descriptionPt: 'Somente teste',
+    category: 'ONLINE', locationType: 'ONLINE', durationMin: 60, priceCents: 5000,
+  } });
+  for (let weekday = 0; weekday < 7; weekday++) {
+    const rule = await db.availabilityRule.create({ data: { weekday, startTime: '09:00', endTime: '17:00' } });
+    fixture.rules.push(rule.id);
+  }
+  const days = await requestLoader()('lib/availability.ts').getAvailableSlots(60, { calendarBusy: null });
+  // Pick known-good synthetic days beyond the cancellation deadline. Independent days
+  // prevent one test's bookings from interfering with another test.
+  fixture.slots = days.filter(({ slots }) => slots.length >= 12 && slots[0].getTime() > Date.now() + 48 * 3600_000).slice(0, 6);
+  assert.equal(fixture.slots.length, 6);
+});
+
+after(async () => {
+  try {
+    const userIds = fixture.users.map((u) => u.id);
+    if (fixture.service) {
+      await db.appointment.deleteMany({ where: { serviceId: fixture.service.id, clientId: { in: userIds } } });
+      await db.service.deleteMany({ where: { id: fixture.service.id } });
+    }
+    if (userIds.length) {
+      await db.auditLog.deleteMany({ where: { actorId: { in: userIds } } });
+      await db.user.deleteMany({ where: { id: { in: userIds } } });
+    }
+    if (fixture.rules.length) await db.availabilityRule.deleteMany({ where: { id: { in: fixture.rules } } });
+    if (fixture.bucketKeys.size) await db.authAttemptBucket.deleteMany({ where: { key: { in: [...fixture.bucketKeys] } } });
+  } finally { await db.$disconnect(); }
+});
+
+test('fresh migrations installed both PostgreSQL booking invariants and auth rate buckets', async () => {
+  const rows = await db.$queryRaw`
+    SELECT conname, contype::text AS type, convalidated, pg_get_constraintdef(oid) AS definition
+    FROM pg_constraint
+    WHERE conrelid = '"Appointment"'::regclass
+      AND conname IN ('appointment_no_overlap', 'appointment_valid_time_range')
+  `;
+  assert.equal(rows.length, 2);
+  const exclusion = rows.find((r) => r.conname === 'appointment_no_overlap');
+  const range = rows.find((r) => r.conname === 'appointment_valid_time_range');
+  assert.equal(exclusion.type, 'x');
+  assert.equal(exclusion.convalidated, true);
+  assert.match(exclusion.definition, /tsrange.*&&/);
+  assert.match(exclusion.definition, /PENDING.*CONFIRMED/);
+  assert.equal(range.type, 'c');
+  assert.equal(range.convalidated, true);
+  assert.equal(await db.authAttemptBucket.count(), 0);
+});
+
+test('actual booking actions reject duplicates and overlaps across concurrent transactions', async () => {
+  const a = await client('overlap-a');
+  const b = await client('overlap-b');
+  const start = fixture.slots[0].slots[0];
+  const duplicate = await Promise.all([book(a, start), book(b, start)]);
+  assert.equal(duplicate.filter(booked).length, 1);
+  assert.ok(duplicate.some((r) => ['busy', 'taken'].includes(err(r))));
+  const overlapStart = fixture.slots[1].slots[0];
+  const overlap = await Promise.all([book(a, overlapStart), book(b, plus(overlapStart, 30))]);
+  assert.equal(overlap.filter(booked).length, 1);
+  assert.ok(overlap.some((r) => ['busy', 'taken'].includes(err(r))));
+  const rows = await db.appointment.findMany({ where: { clientId: { in: [a.id, b.id] }, status: active } });
+  assert.equal(rows.length, 2);
+  const consents = await db.consent.findMany({ where: { userId: { in: [a.id, b.id] } } });
+  assert.equal(consents.filter((r) => r.type === 'TERMS' && r.version === env.TERMS_VERSION).length, 2);
+  assert.equal(consents.filter((r) => r.type === 'HEALTH_DATA' && r.version === env.HEALTH_CONSENT_VERSION).length, 2);
+  for (const row of rows) {
+    assert.equal(row.calendarEventId, null);
+    assert.equal(row.priceCents, 5000);
+    assert.equal(await db.auditLog.count({ where: { entity: 'Appointment', entityId: row.id } }), 3);
+  }
+});
+
+test('database itself refuses overlap and invalid ranges, independently of app locking', async () => {
+  const a = await client('db-a');
+  const b = await client('db-b');
+  const start = fixture.slots[2].slots[0];
+  const direct = (user, startsAt, endsAt, status = 'CONFIRMED') => db.appointment.create({ data: {
+    clientId: user.id, serviceId: fixture.service.id, startsAt, endsAt, status, priceCents: 5000,
+  } });
+  const outcomes = await Promise.allSettled([direct(a, start, plus(start, 60)), direct(b, plus(start, 30), plus(start, 90))]);
+  assert.equal(outcomes.filter((r) => r.status === 'fulfilled').length, 1);
+  assert.equal(outcomes.filter((r) => r.status === 'rejected').length, 1);
+  const winner = outcomes.find((r) => r.status === 'fulfilled').value;
+  await assert.rejects(() => direct(a, plus(start, 240), plus(start, 240)));
+  // Half-open adjacent intervals are allowed.
+  await direct(b, winner.endsAt, plus(winner.endsAt, 60));
+  const cancelled = await direct(a, winner.startsAt, winner.endsAt, 'CANCELLED');
+  await assert.rejects(() => db.appointment.update({ where: { id: cancelled.id }, data: { status: 'CONFIRMED' } }));
+  assert.equal((await db.appointment.findUnique({ where: { id: cancelled.id } })).status, 'CANCELLED');
+});
+
+test('application cap survives concurrent non-overlapping booking attempts', async () => {
+  const owner = await client('cap');
+  const slots = fixture.slots[3].slots;
+  assert.ok(booked(await book(owner, slots[0])));
+  assert.ok(booked(await book(owner, slots[2])));
+  const results = await Promise.all([book(owner, slots[4]), book(owner, slots[6])]);
+  assert.equal(results.filter(booked).length, 1);
+  assert.ok(results.some((r) => ['busy', 'limit'].includes(err(r))));
+  assert.equal(err(await book(owner, slots[8])), 'limit');
+  assert.equal(await db.appointment.count({ where: { clientId: owner.id, status: active } }), 3);
+});
+
+test('owner and eligible role are enforced; one concurrent cancellation commits one audit', async () => {
+  const owner = await client('cancel-owner');
+  const outsider = await client('cancel-outsider');
+  const start = fixture.slots[4].slots[0];
+  assert.ok(booked(await book(owner, start)));
+  const appointment = await db.appointment.findFirstOrThrow({ where: { clientId: owner.id } });
+  assert.equal(err(await cancel(outsider, appointment.id)), 'notFound');
+  assert.equal((await db.appointment.findUnique({ where: { id: appointment.id } })).status, 'CONFIRMED');
+
+  // A client cannot turn the hidden ADMIN endpoint into a privileged operation.
+  const adminAction = requestLoader(outsider.token)('actions/admin.ts').adminCancelAppointmentAction;
+  const body = new FormData();
+  body.set('id', appointment.id);
+  await assert.rejects(() => adminAction(body), NotFound);
+
+  const results = await Promise.all([cancel(owner, appointment.id), cancel(owner, appointment.id)]);
+  assert.equal(results.filter((r) => r?.query?.cancelled === '1').length, 1);
+  assert.equal(results.filter((r) => err(r) === 'notFound').length, 1);
+  assert.equal((await db.appointment.findUnique({ where: { id: appointment.id } })).status, 'CANCELLED');
+  assert.equal(await db.auditLog.count({ where: { entityId: appointment.id, action: 'appointment.cancel' } }), 1);
+});
+
+test('booking rejects stale consent versions and altered price before creating any records', async () => {
+  const owner = await client('stale');
+  const start = fixture.slots[5].slots[0];
+  assert.equal(err(await book(owner, start, { acceptHealth: undefined })), 'acceptTerms');
+  assert.equal(err(await book(owner, start, { termsVersion: 'old-version' })), 'acceptTerms');
+  assert.equal(err(await book(owner, start, { quotedPrice: '1' })), 'quoteChanged');
+  assert.equal(await db.appointment.count({ where: { clientId: owner.id } }), 0);
+  assert.equal(await db.consent.count({ where: { userId: owner.id } }), 0);
+});
+
+test('atomic HMAC rate buckets enforce the same limit under concurrent requests', async () => {
+  const timestamp = Date.now();
+  class FixedClock extends Date { static now() { return timestamp; } }
+  const account = `synthetic-${runId}@example.invalid`;
+  const key = expectedBucket('register', account, timestamp);
+  fixture.bucketKeys.add(key);
+  const results = await Promise.all(Array.from({ length: 12 }, (_, i) =>
+    requestLoader(undefined, { Clock: FixedClock })('lib/auth-rate-limit.ts')
+      .authAttemptAllowed('register', account, new Headers({ 'x-forwarded-for': `192.0.2.${i + 1}` }))));
+  assert.equal(results.filter(Boolean).length, 3);
+  const row = await db.authAttemptBucket.findUniqueOrThrow({ where: { key } });
+  assert.equal(row.count, 3);
+  assert.match(row.key, /^[0-9a-f]{64}$/);
+  assert.equal(row.key.includes(account), false);
+});
+
+test('auth row locking serializes token issuance and permits exactly one redemption', async () => {
+  const owner = await syntheticUser('token-owner');
+  const other = await syntheticUser('token-outsider');
+  const issued = await Promise.all(Array.from({ length: 5 }, () =>
+    requestLoader()('lib/auth-tokens.ts').issueAuthToken(owner.id, 'EMAIL_VERIFY', 3600_000)));
+  const tokens = issued.filter(Boolean);
+  assert.equal(tokens.length, 1);
+  const token = tokens[0];
+  assert.equal(await db.authToken.count({ where: { userId: owner.id, type: 'EMAIL_VERIFY' } }), 1);
+  assert.equal(await db.$transaction((tx) =>
+    requestLoader()('lib/auth-tokens.ts').consumeAuthToken(tx, token, 'EMAIL_VERIFY', other.id)), null);
+  const redeemed = await Promise.all(Array.from({ length: 5 }, () => db.$transaction((tx) =>
+    requestLoader()('lib/auth-tokens.ts').consumeAuthToken(tx, token, 'EMAIL_VERIFY', owner.id))));
+  assert.deepEqual(redeemed.filter(Boolean), [owner.id]);
+  const record = await db.authToken.findUniqueOrThrow({ where: { tokenHash: hash(token) } });
+  assert.ok(record.usedAt);
+  assert.notEqual(record.tokenHash, token);
+
+  const resetToken = await requestLoader()('lib/auth-tokens.ts').issueAuthToken(owner.id, 'PASSWORD_RESET', 3600_000);
+  await assert.rejects(() => db.$transaction(async (tx) => {
+    const consumed = await requestLoader()('lib/auth-tokens.ts').consumeAuthToken(tx, resetToken, 'PASSWORD_RESET');
+    assert.equal(consumed, owner.id);
+    throw new Error('synthetic rollback');
+  }), /synthetic rollback/);
+  assert.equal(await requestLoader()('lib/auth-tokens.ts').authTokenLooksUsable(resetToken, 'PASSWORD_RESET'), true);
+});
+
+
+test('concurrent admin TOTP replay mints exactly one MFA session; mobile and legacy sessions are denied', async () => {
+  // Freeze both Date.now() and the no-argument constructor to avoid wall-clock
+  // TOTP boundary flakes. Only synthetic credentials and a randomly generated key.
+  const timestamp = Date.now();
+  class FixedClock extends Date {
+    static now() { return timestamp; }
+    constructor(...args) { super(...(args.length ? args : [timestamp])); }
+  }
+  const load = () => requestLoader(undefined, { Clock: FixedClock });
+  const { generateMfaSecret, encryptMfaSecret, hotp } = load()('lib/admin-mfa-crypto.mjs');
+  const secret = generateMfaSecret();
+  const key = Buffer.from(env.ADMIN_MFA_KEY, 'hex');
+  const id = randomUUID();
+  const password = 'fixture only long admin password';
+  const admin = await db.user.create({ data: {
+    id, role: 'ADMIN', email: `fixture-${runId}-totp@example.invalid`, fullName: 'Synthetic Admin',
+    passwordHash: await load()('lib/password.ts').hashPassword(password),
+    emailVerifiedAt: new Date(), mfaEnabled: true,
+    mfaSecretEncrypted: encryptMfaSecret(secret, key, id),
+  } });
+  fixture.users.push(admin);
+  const counter = BigInt(Math.floor(timestamp / 30000));
+  const code = hotp(secret, counter);
+  secret.fill(0);
+  key.fill(0);
+
+  const login = (channel, mfaCode) => load()('lib/credentials.ts').checkCredentials(admin.email, password, { channel, mfaCode });
+  assert.equal(await login('api', code), null);
+  assert.equal(await login('browser', undefined), null);
+  assert.equal(await db.session.count({ where: { userId: id } }), 0);
+
+  const results = await Promise.all([login('browser', code), login('browser', code), login('browser', code)]);
+  const successful = results.filter(Boolean);
+  assert.equal(successful.length, 1);
+  assert.equal(await db.session.count({ where: { userId: id } }), 1);
+  const issued = successful[0];
+  const stored = await db.session.findUniqueOrThrow({ where: { tokenHash: hash(issued.token) } });
+  assert.equal(stored.mfaVerifiedAt.getTime(), timestamp);
+  assert.ok(stored.expiresAt.getTime() - timestamp <= 8 * 3600000);
+  assert.equal((await db.user.findUniqueOrThrow({ where: { id } })).mfaLastCounter >= counter, true);
+  assert.equal(Object.hasOwn(issued.user, 'mfaSecretEncrypted'), false);
+  assert.equal(await login('browser', code), null);
+  assert.equal(await db.session.count({ where: { userId: id } }), 1);
+
+  const current = await load()('lib/session.ts').userFromToken(issued.token);
+  assert.equal(current.role, 'ADMIN');
+  assert.equal(Object.hasOwn(current, 'mfaSecretEncrypted'), false);
+  const legacy = randomBytes(32).toString('base64url');
+  await db.session.create({ data: {
+    userId: id, tokenHash: hash(legacy), expiresAt: new Date(timestamp + 3600000),
+  } });
+  assert.equal(await load()('lib/session.ts').userFromToken(legacy), null);
+});
