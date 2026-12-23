@@ -89,6 +89,7 @@ model Session {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+  @@index([expiresAt])
 }
 
 model ClientProfile {
@@ -223,6 +224,7 @@ model AuthToken {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, type])
+  @@index([expiresAt])
 }
 
 // Short-lived, pseudonymous HMAC buckets, shared by all app instances.

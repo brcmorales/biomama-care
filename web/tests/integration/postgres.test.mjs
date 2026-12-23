@@ -320,6 +320,7 @@ test('atomic HMAC rate buckets enforce the same limit under concurrent requests'
   assert.equal(results.filter(Boolean).length, 3);
   const row = await db.authAttemptBucket.findUniqueOrThrow({ where: { key } });
   assert.equal(row.count, 3);
+  assert.equal(row.expiresAt.getTime(), Math.floor(timestamp / 900000) * 900000 + 900000, 'Bucket expiry must be UTC, regardless of PostgreSQL timezone');
   assert.match(row.key, /^[0-9a-f]{64}$/);
   assert.equal(row.key.includes(account), false);
 });
@@ -404,4 +405,39 @@ test('concurrent admin TOTP replay mints exactly one MFA session; mobile and leg
     userId: id, tokenHash: hash(legacy), expiresAt: new Date(timestamp + 3600000),
   } });
   assert.equal(await load()('lib/session.ts').userFromToken(legacy), null);
+});
+
+test('auth maintenance dry-run is non-mutating; apply removes expired credentials only', async () => {
+  const { cleanupExpiredAuth } = await import('../../scripts/cleanup-expired-auth.mjs');
+  const user = await syntheticUser('expiry-cleanup');
+  const expired = new Date(Date.now() - 3600000);
+  const future = new Date(Date.now() + 3600000);
+  const oldSession = await db.session.create({ data: { userId: user.id, tokenHash: hash(randomUUID()), expiresAt: expired } });
+  const oldToken = await db.authToken.create({ data: { userId: user.id, type: 'PASSWORD_RESET', tokenHash: hash(randomUUID()), expiresAt: expired } });
+  const liveToken = await db.authToken.create({ data: { userId: user.id, type: 'EMAIL_VERIFY', tokenHash: hash(randomUUID()), expiresAt: future } });
+  const oldBucket = hash(randomUUID()), liveBucket = hash(randomUUID());
+  fixture.bucketKeys.add(oldBucket); fixture.bucketKeys.add(liveBucket);
+  await db.authAttemptBucket.createMany({ data: [{ key: oldBucket, count: 1, expiresAt: expired }, { key: liveBucket, count: 1, expiresAt: future }] });
+  const audit = await db.auditLog.create({ data: { actorId: user.id, action: 'fixture.audit', entity: 'User', entityId: user.id } });
+  const consent = await db.consent.create({ data: { userId: user.id, type: 'PRIVACY', version: 'fixture' } });
+
+  const dryRun = await cleanupExpiredAuth(db);
+  assert.equal(dryRun.mode, 'dry-run');
+  assert.ok(dryRun.sessions >= 1 && dryRun.tokens >= 1 && dryRun.rateBuckets >= 1);
+  assert.ok(await db.session.findUnique({ where: { id: oldSession.id } }));
+  assert.ok(await db.authToken.findUnique({ where: { id: oldToken.id } }));
+  assert.ok(await db.authAttemptBucket.findUnique({ where: { key: oldBucket } }));
+
+  const result = await cleanupExpiredAuth(db, { apply: true });
+  assert.equal(result.mode, 'apply');
+  assert.ok(result.sessions >= 1 && result.tokens >= 1 && result.rateBuckets >= 1);
+  assert.equal(await db.session.findUnique({ where: { id: oldSession.id } }), null);
+  assert.equal(await db.authToken.findUnique({ where: { id: oldToken.id } }), null);
+  assert.equal(await db.authAttemptBucket.findUnique({ where: { key: oldBucket } }), null);
+  assert.ok(await db.session.findUnique({ where: { tokenHash: hash(user.token) } }));
+  assert.ok(await db.authToken.findUnique({ where: { id: liveToken.id } }));
+  assert.ok(await db.authAttemptBucket.findUnique({ where: { key: liveBucket } }));
+  assert.ok(await db.auditLog.findUnique({ where: { id: audit.id } }));
+  assert.ok(await db.consent.findUnique({ where: { id: consent.id } }));
+  assert.ok(await db.user.findUnique({ where: { id: user.id } }));
 });

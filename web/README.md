@@ -21,7 +21,7 @@ Services and prices now live in the database and are edited at `/admin/services`
 npm run db:seed        # adds the 6 starter services (never overwrites existing ones)
 npm run admin:create   # creates the first admin; password typed hidden, min 14 chars
 ```
-Then log in at `/login`: admins land on `/admin`. Admin accounts cannot be created from the website.
+Before production login, enroll administrator MFA following [the operator runbook](../docs/admin-mfa.md). Then log in at `/login`: admins land on `/admin`. Admin accounts cannot be created from the website.
 Every admin page and server action re-checks the role on the server; non-admins get a 404.
 Price changes are kept in `ServicePriceHistory` and every edit in `AuditLog`.
 
@@ -46,6 +46,8 @@ After pulling this phase run: `npx prisma migrate deploy` (answer NO if it ever 
 - Registration uses generic account responses; timing resistance and rate limiting still require staging and ingress verification.
 - Prices are `null` until confirmed, so the site shows "price on request".
 - Legal pages are bilingual drafts and launch-gated. Review `docs/legal/README.md`.
+
+Authentication maintenance: [operator-only dry-run and bounded expired-session cleanup](../docs/auth-maintenance.md). No customer records or audit history are deleted by this command.
 
 ## Deploy (Netlify)
 `netlify.toml` at the repo root sets `base = "web"`. Set env vars from `.env.example` in Netlify.

@@ -17,7 +17,8 @@
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "test:smoke": "node scripts/smoke.mjs",
     "test:integration": "node --experimental-strip-types --test tests/integration/*.test.mjs",
-    "admin:mfa": "node --env-file=.env scripts/admin-mfa.mjs"
+    "admin:mfa": "node --env-file=.env scripts/admin-mfa.mjs",
+    "maintenance:auth": "node --env-file-if-exists=.env scripts/cleanup-expired-auth.mjs"
   },
   "dependencies": {
     "@node-rs/argon2": "^2.0.2",

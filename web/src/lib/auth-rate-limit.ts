@@ -40,9 +40,11 @@ async function permit(key: string, limit: number): Promise<boolean> {
 
   // Single parameterised UPSERT: applies across workers without lost increments.
   // Once full, do not update the row further. No raw email, IP, or token is stored.
+  // Prisma DateTime is stored as a UTC timestamp without a zone. Explicitly
+  // convert raw SQL timestamps so the database session timezone cannot skew expiry.
   const rows = await db.$queryRaw<{ count: number }[]>`
     INSERT INTO "AuthAttemptBucket" ("key", "count", "expiresAt")
-    VALUES (${id}, 1, ${expiresAt})
+    VALUES (${id}, 1, (${expiresAt}::timestamptz AT TIME ZONE 'UTC'))
     ON CONFLICT ("key") DO UPDATE
       SET "count" = "AuthAttemptBucket"."count" + 1
       WHERE "AuthAttemptBucket"."count" < ${limit}
@@ -65,7 +67,7 @@ export async function authAttemptAllowed(scope: Scope, account: string, headers:
       await db.$executeRaw`
         DELETE FROM "AuthAttemptBucket" WHERE "key" IN (
           SELECT "key" FROM "AuthAttemptBucket"
-          WHERE "expiresAt" <= CURRENT_TIMESTAMP
+          WHERE "expiresAt" <= (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')
           ORDER BY "expiresAt" LIMIT 500
         )
       `;

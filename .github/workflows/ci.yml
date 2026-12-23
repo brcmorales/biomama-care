@@ -14,10 +14,10 @@ jobs:
     env:
       DATABASE_URL: postgresql://user:pass@localhost:5432/dummy
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
       - run: npm ci
@@ -37,6 +37,7 @@ jobs:
           POSTGRES_USER: biomama_test
           POSTGRES_PASSWORD: biomama_test
           POSTGRES_DB: biomama_test
+          TZ: America/Sao_Paulo # exercises UTC storage under a non-UTC database timezone
         ports:
           - 5432:5432
         options: >-
@@ -51,10 +52,10 @@ jobs:
       DATABASE_URL: postgresql://biomama_test:biomama_test@127.0.0.1:5432/biomama_test
       BIOMAMA_INTEGRATION_TEST: "1"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
       - run: npm ci
@@ -63,10 +64,10 @@ jobs:
   secrets:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: gitleaks/gitleaks-action@v2
+      - uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
