@@ -18,7 +18,7 @@ function inline(text: string, prefix: string): ReactNode[] {
     else if (m[2] !== undefined) out.push(<em key={key}>{inline(m[2], key)}</em>);
     else if (m[3] !== undefined) {
       const href = m[4];
-      if (href.startsWith('/')) out.push(<Link key={key} href={href}>{m[3]}</Link>);
+      if (href.startsWith('/') && !href.startsWith('//') && !href.includes('\\')) out.push(<Link key={key} href={href}>{m[3]}</Link>);
       else if (/^(https:\/\/|mailto:)/.test(href)) out.push(<a key={key} href={href} target="_blank" rel="noopener noreferrer">{m[3]}</a>);
       else out.push(m[3]);
     } else out.push(<mark key={key} className="placeholder">[{m[5]}]</mark>); // [PLACEHOLDER] still to be completed

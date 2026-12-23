@@ -46,7 +46,7 @@ export function VerifyForm({ token }: { token: string }) {
   const [state, action, pending] = useActionState<AccountFormState, FormData>(verifyEmailAction, {});
   return (
     <form action={action} className="form">
-      {state.error && <p className="error" role="alert">{t('verifyInvalid')}</p>}
+      {state.error && <p className="error" role="alert">{t(state.error === 'signIn' ? 'verifySignIn' : 'verifyInvalid')}</p>}
       <input type="hidden" name="token" value={token} />
       <button className="btn" type="submit" disabled={pending}>{t('verifyButton')}</button>
     </form>

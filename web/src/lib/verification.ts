@@ -3,8 +3,9 @@ import { issueAuthToken } from './auth-tokens';
 import { buildLink, emailConfigured, sendEmail, siteUrl } from './email';
 import { verifyEmailMessage } from './email-templates';
 
-// With no e-mail service configured we cannot ask people to verify, so booking is not blocked.
-export const emailVerificationRequired = emailConfigured;
+// Production never waives mailbox verification when email is misconfigured.
+// Only local development may book without configured email.
+export const emailVerificationRequired = () => process.env.NODE_ENV === 'production' || emailConfigured();
 
 export async function sendVerificationEmail(
   user: { id: string; email: string; language: string; fullName: string },

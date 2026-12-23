@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { fail, ok, readJson } from '@/lib/api';
-import { registerClient } from '@/lib/accounts';
+import { registerClient, registrationAvailable } from '@/lib/accounts';
+import { authAttemptAllowed } from '@/lib/auth-rate-limit';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,7 +18,10 @@ export async function POST(request: Request) {
   const parsed = schema.safeParse(await readJson(request));
   if (!parsed.success) return fail('validation', 400);
 
-  const result = await registerClient(parsed.data); // role is always CLIENT inside
-  if (!result.ok) return fail(result.error, 409);
+  if (!registrationAvailable()) return fail('unavailable', 503);
+  if (await authAttemptAllowed('register', parsed.data.email, request.headers)) {
+    const result = await registerClient(parsed.data); // role is always CLIENT inside
+    if (!result.ok) return fail(result.error, 503);
+  }
   return ok({ ok: true }, 201); // no token: the person logs in next, like on the website
 }

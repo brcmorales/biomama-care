@@ -221,3 +221,12 @@ model AuthToken {
 
   @@index([userId, type])
 }
+
+// Short-lived, pseudonymous HMAC buckets, shared by all app instances.
+model AuthAttemptBucket {
+  key       String   @id
+  count     Int
+  expiresAt DateTime
+
+  @@index([expiresAt])
+}

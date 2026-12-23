@@ -1,7 +1,8 @@
 import 'server-only';
+import type { Prisma } from '@prisma/client';
 import { db } from './db';
 import { getBusyRanges } from './google-calendar';
-import { dublinToUtc, dublinToday } from './time';
+import { dublinToUtc, dublinToday, dublinScheduledTime } from './time';
 
 export const ACTIVE_STATUSES: ('PENDING' | 'CONFIRMED')[] = ['PENDING', 'CONFIRMED'];
 export const STEP_MIN = 30; // a new slot starts every 30 minutes
@@ -10,7 +11,19 @@ export const HORIZON_DAYS = 56; // how far ahead clients can book
 export const CANCEL_NOTICE_HOURS = 24; // clients can cancel online up to this long before
 export const MAX_ACTIVE_PER_CLIENT = 3;
 
-type Range = { start: Date; end: Date };
+export type Range = { start: Date; end: Date };
+
+// A transaction-scoped lock serializes bookings across all application instances.
+// A fixed application namespace avoids using per-user locks (active appointments share one calendar).
+const BOOKING_LOCK = 1060382730;
+export async function lockBooking(tx: Prisma.TransactionClient): Promise<boolean> {
+  const [row] = await tx.$queryRaw<{ locked: boolean }[]>`SELECT pg_try_advisory_xact_lock(${BOOKING_LOCK}::bigint) AS locked`;
+  return !!row?.locked;
+}
+// Admin edits wait on the same lock before changing availability or a service quote.
+export async function waitBookingLock(tx: Prisma.TransactionClient): Promise<void> {
+  await tx.$queryRaw`SELECT 1 AS locked FROM pg_advisory_xact_lock(${BOOKING_LOCK}::bigint)`;
+}
 const overlaps = (s: Date, e: Date, r: Range) => s < r.end && e > r.start;
 const toMin = (hhmm: string) => {
   const [h, m] = hhmm.split(':').map(Number);
@@ -22,7 +35,12 @@ export type DaySlots = { day: Date; slots: Date[] }; // day = UTC midnight of th
 // All bookable start times for a service duration. Excludes: outside weekly hours, manual blocks,
 // existing appointments and busy events on the Google Calendar. Throws if Google is unreachable
 // (fail closed: better to pause booking than to double-book the professional).
-export async function getAvailableSlots(durationMin: number): Promise<DaySlots[]> {
+export async function getAvailableSlots(
+  durationMin: number,
+  options: { source?: Prisma.TransactionClient; calendarBusy?: Range[] | null } = {},
+): Promise<DaySlots[]> {
+  if (!Number.isInteger(durationMin) || durationMin < 5 || durationMin > 480) throw new Error('Invalid service duration');
+  const source = options.source ?? db;
   const now = new Date();
   const earliest = new Date(now.getTime() + MIN_LEAD_HOURS * 3600_000);
   const t = dublinToday(now);
@@ -30,13 +48,13 @@ export async function getAvailableSlots(durationMin: number): Promise<DaySlots[]
   const rangeEnd = dublinToUtc(t.y, t.m, t.d + HORIZON_DAYS);
 
   const [rules, blocks, appointments, busy] = await Promise.all([
-    db.availabilityRule.findMany(),
-    db.availabilityBlock.findMany({ where: { startsAt: { lt: rangeEnd }, endsAt: { gt: rangeStart } } }),
-    db.appointment.findMany({
+    source.availabilityRule.findMany(),
+    source.availabilityBlock.findMany({ where: { startsAt: { lt: rangeEnd }, endsAt: { gt: rangeStart } } }),
+    source.appointment.findMany({
       where: { status: { in: ACTIVE_STATUSES }, startsAt: { lt: rangeEnd }, endsAt: { gt: rangeStart } },
       select: { startsAt: true, endsAt: true },
     }),
-    getBusyRanges(rangeStart, rangeEnd),
+    options.calendarBusy === undefined ? getBusyRanges(rangeStart, rangeEnd) : Promise.resolve(options.calendarBusy),
   ]);
 
   const unavailable: Range[] = [
@@ -53,8 +71,12 @@ export async function getAvailableSlots(durationMin: number): Promise<DaySlots[]
     const slots: Date[] = [];
     for (const rule of rules.filter((r) => r.weekday === weekday)) {
       for (let m = toMin(rule.startTime); m + durationMin <= toMin(rule.endTime); m += STEP_MIN) {
-        const start = dublinToUtc(day.getUTCFullYear(), day.getUTCMonth() + 1, day.getUTCDate(), Math.floor(m / 60), m % 60);
-        const end = new Date(start.getTime() + durationMin * 60_000);
+        const y = day.getUTCFullYear(), mo = day.getUTCMonth() + 1, d = day.getUTCDate();
+        const start = dublinScheduledTime(y, mo, d, Math.floor(m / 60), m % 60);
+        const endMinute = m + durationMin;
+        const end = dublinScheduledTime(y, mo, d, Math.floor(endMinute / 60), endMinute % 60);
+        // Do not offer a gap, repeated hour, or a session spanning a DST jump.
+        if (!start || !end || end.getTime() - start.getTime() !== durationMin * 60_000) continue;
         if (start < earliest || seen.has(start.getTime())) continue;
         if (unavailable.some((r) => overlaps(start, end, r))) continue;
         seen.add(start.getTime());

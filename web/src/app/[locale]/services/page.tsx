@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { formatPrice, listServices } from '@/lib/services';
+import { legalLaunchReady } from '@/lib/legal';
 
 export default async function ServicesPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -8,6 +9,7 @@ export default async function ServicesPage({ params }: { params: Promise<{ local
   const t = await getTranslations('services');
   const services = await listServices({ onlyActive: true });
   const pt = locale === 'pt';
+  const onlineOpen = legalLaunchReady();
 
   return (
     <section className="section">
@@ -15,6 +17,7 @@ export default async function ServicesPage({ params }: { params: Promise<{ local
         <p className="eyebrow">{t('eyebrow')}</p>
         <h1>{t('title')}</h1>
         <p className="lead">{t('subtitle')}</p>
+        {!onlineOpen && <p className="note">{t('bookingPaused')}</p>}
         <div className="grid cols-3" style={{ marginTop: '2rem' }}>
           {services.map((s) => (
             <article className="card svc" key={s.id}>
@@ -26,7 +29,7 @@ export default async function ServicesPage({ params }: { params: Promise<{ local
               <h2 style={{ fontSize: '1.4rem' }}>{pt ? s.namePt : s.nameEn}</h2>
               <p>{pt ? s.descriptionPt : s.descriptionEn}</p>
               <p className="price">{formatPrice(s.priceCents, locale) ?? t('priceOnRequest')}</p>
-              <Link className="btn small" href={{ pathname: '/booking', query: { service: s.slug } }}>{t('bookThis')}</Link>
+              {onlineOpen && s.priceCents !== null && <Link className="btn small" href={{ pathname: '/booking', query: { service: s.slug } }}>{t('bookThis')}</Link>}
             </article>
           ))}
         </div>

@@ -52,7 +52,7 @@ export default function AuthForm({ mode, action, next }: Props) {
       {isRegister && (
         <label className="check">
           <input type="checkbox" name="acceptPrivacy" required />
-          <span>{t.rich('acceptPrivacy', { link: (chunks) => <Link href="/privacy" target="_blank">{chunks}</Link> })}</span>
+          <span>{t.rich('acceptPrivacy', { link: (chunks) => <Link href="/privacy" target="_blank" rel="noopener noreferrer">{chunks}</Link> })}</span>
         </label>
       )}
       <button className="btn" type="submit" disabled={pending}>

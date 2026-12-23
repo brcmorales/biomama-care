@@ -14,7 +14,8 @@
     "register": "Criar conta",
     "language": "Idioma",
     "mainMenu": "Principal",
-    "admin": "Admin"
+    "admin": "Admin",
+    "skip": "Pular para o conteúdo"
   },
   "home": {
     "eyebrow": "Consultora de Amamentação · Dublin",
@@ -23,7 +24,7 @@
     "heroP": "Apoio à amamentação com acolhimento e evidências científicas — do pré-parto a todo o puerpério, com atendimento presencial em Dublin.",
     "cta1": "Agende sua consulta",
     "cta2": "Ver serviços e valores",
-    "heroNote": "O agendamento é para clientes cadastradas — o cadastro leva um minuto.",
+    "heroNote": "O agendamento exige cadastro quando estiver disponível online.",
     "imageAlt": "Ilustração em aquarela de uma mãe com seu bebê cercada por flores de hibisco",
     "hib": {
       "eyebrow": "O hibisco",
@@ -152,7 +153,8 @@
           "p": "Confirmação por e-mail e no app."
         }
       ]
-    }
+    },
+    "bookingPaused": "O agendamento online ainda não está disponível. Fale conosco para informações gerais; não envie dados de saúde pelas redes sociais."
   },
   "services": {
     "eyebrow": "Serviços e valores",
@@ -201,7 +203,8 @@
     },
     "helpEyebrow": "Não sabe por onde começar?",
     "helpTitle": "Envie uma mensagem e a Dayse orienta você",
-    "helpText": "Uma conversa rápida ajuda a escolher a sessão certa — sem compromisso."
+    "helpText": "Uma conversa rápida ajuda a escolher a sessão certa — sem compromisso.",
+    "bookingPaused": "Os agendamentos online estão indisponíveis no momento."
   },
   "auth": {
     "loginTitle": "Que bom ver você de novo",
@@ -213,20 +216,21 @@
     "phone": "Telefone (opcional)",
     "password": "Senha",
     "passwordHint": "Pelo menos 12 caracteres. Uma frase curta é uma boa senha.",
-    "acceptPrivacy": "Li a <link>Política de Privacidade</link> e concordo com o tratamento dos meus dados para gerenciar meus agendamentos.",
+    "acceptPrivacy": "Li a <link>Política de Privacidade</link>.",
     "submitLogin": "Entrar",
     "submitRegister": "Criar conta",
     "noAccount": "Ainda não tem conta?",
     "haveAccount": "Já tem cadastro?",
-    "secureNote": "Seus dados são criptografados e tratados conforme o GDPR.",
+    "secureNote": "As senhas são armazenadas como hashes seguros. Consulte a política de privacidade para mais informações.",
     "errors": {
       "invalid": "E-mail ou senha incorretos, ou a conta está temporariamente bloqueada.",
       "validation": "Confira o formulário: nome, um e-mail válido e uma senha de pelo menos 12 caracteres.",
       "emailTaken": "Este e-mail já está cadastrado. Tente entrar.",
-      "consent": "Aceite a Política de Privacidade para continuar.",
+      "consent": "Confirme que leu a Política de Privacidade.",
       "reset_validation": "Use uma senha com pelo menos 12 caracteres.",
       "reset_mismatch": "As duas senhas não são iguais.",
-      "reset_invalid": "Este link é inválido ou expirou. Peça um novo."
+      "reset_invalid": "Este link é inválido ou expirou. Peça um novo.",
+      "unavailable": "O cadastro online está temporariamente indisponível. Fale conosco."
     },
     "forgotLink": "Esqueceu a senha?",
     "forgotTitle": "Redefinir sua senha",
@@ -240,12 +244,13 @@
     "resetSubmit": "Salvar nova senha",
     "resetDone": "Senha atualizada. Entre com a nova senha.",
     "verifyTitle": "Confirme seu e-mail",
-    "verifyIntro": "Aperte o botão para confirmar este endereço de e-mail.",
+    "verifyIntro": "Entre na conta que você criou, abra o link do e-mail e confirme. Se não foi você quem criou a conta, não confirme o link.",
     "verifyButton": "Confirmar meu e-mail",
-    "verifyInvalid": "Este link é inválido ou expirou. Entre na sua conta e peça um novo.",
+    "verifyInvalid": "Este link é inválido, expirou ou é de outra conta. Entre na conta correta ou solicite um novo link.",
     "verifiedDone": "E-mail confirmado. Agora você pode entrar e agendar.",
-    "registered": "Conta criada. Entre para continuar.",
-    "registeredEmail": "Conta criada. Enviamos um e-mail para confirmar seu endereço: você vai precisar dele para agendar. Depois, entre."
+    "registered": "Se pudermos criar uma conta para esse endereço, confira seu e-mail. Caso já tenha uma conta, entre ou redefina a senha.",
+    "registeredEmail": "Se pudermos criar uma conta para esse endereço, confira seu e-mail. Caso já tenha uma conta, entre ou redefina a senha.",
+    "verifySignIn": "Entre primeiro na mesma conta e depois reabra o link do e-mail."
   },
   "booking": {
     "title": "Agende seu atendimento",
@@ -265,7 +270,7 @@
     "cancelled": "Seu atendimento foi cancelado.",
     "mineTitle": "Seus próximos atendimentos",
     "cancel": "Cancelar atendimento",
-    "cancelNote": "Cancelamento gratuito até 24 horas antes. Em prazo menor, envie uma mensagem.",
+    "cancelNote": "Você pode cancelar online até 24 horas antes do atendimento. Para cancelamento posterior ou para exercer seus direitos legais, fale conosco.",
     "errors": {
       "taken": "Esse horário acabou de ser ocupado. Escolha outro, por favor.",
       "limit": "Você já tem 3 atendimentos futuros. Cancele um ou fale conosco para agendar mais.",
@@ -273,14 +278,25 @@
       "tooLate": "Este atendimento começa em menos de 24 horas e não pode ser cancelado online. Envie uma mensagem.",
       "notFound": "Não encontramos esse atendimento.",
       "calendarDown": "A agenda está temporariamente indisponível. Tente novamente em alguns minutos.",
-      "verify": "Confirme seu e-mail antes de agendar."
+      "verify": "Confirme seu e-mail antes de agendar.",
+      "paused": "O agendamento online está temporariamente indisponível. Fale conosco.",
+      "acceptTerms": "Aceite os termos vigentes e o consentimento de dados de saúde antes de agendar.",
+      "quoteChanged": "Os detalhes do serviço mudaram. Reveja o valor e a duração antes de agendar.",
+      "busy": "Outro agendamento está sendo processado. Tente novamente.",
+      "rateLimited": "Muitas solicitações de agendamento. Tente novamente em alguns minutos."
     },
     "verifyTitle": "Confirme seu e-mail primeiro",
     "verifyText": "Enviamos um link para confirmar seu e-mail. Abra-o e volte aqui para agendar. Não chegou? Envie de novo.",
     "resend": "Enviar o link de novo",
     "verificationSent": "Se seu e-mail ainda não estiver confirmado, um novo link está a caminho.",
     "verifiedOk": "E-mail confirmado. Agora você pode agendar.",
-    "termsNote": "Ao agendar, você concorda com os nossos <link>Termos de Agendamento</link>."
+    "termsNote": "Ao agendar, você concorda com os nossos <link>Termos de Agendamento</link>.",
+    "acceptTerms": "Aceito os <link>Termos de Agendamento</link>.",
+    "acceptHealth": "Consinto expressamente com o tratamento das informações de saúde que possam ser inferidas do serviço escolhido, para organizar meu atendimento. Posso retirar o consentimento conforme a <link>Política de Privacidade</link>.",
+    "confirm": "Confirmar agendamento",
+    "confirmPaid": "Agendar com obrigação de pagar",
+    "unpriced": "Fale conosco para saber o valor antes de agendar.",
+    "quote": "Total: {price} · {duration} min"
   },
   "footer": {
     "about": "Apoiando famílias em Dublin, em inglês e português.",

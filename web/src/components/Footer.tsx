@@ -1,9 +1,11 @@
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 
-const WHATSAPP = process.env.NEXT_PUBLIC_WHATSAPP_URL;
-const INSTAGRAM = process.env.NEXT_PUBLIC_INSTAGRAM_URL;
-const EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
+import { instagramUrl, whatsappUrl } from '@/config/social';
+import { business } from '@/config/business';
+
+const WHATSAPP = whatsappUrl();
+const EMAIL = business.contactEmail;
 
 export default async function Footer() {
   const t = await getTranslations('footer');
@@ -22,7 +24,7 @@ export default async function Footer() {
           <h3>{t('talk')}</h3>
           <ul>
             {WHATSAPP && <li><a href={WHATSAPP} rel="noopener noreferrer" target="_blank">{tw('label')}</a></li>}
-            {INSTAGRAM && <li><a href={INSTAGRAM} rel="noopener noreferrer" target="_blank">{ti('button')}</a></li>}
+            <li><a href={instagramUrl} rel="noopener noreferrer" referrerPolicy="no-referrer" target="_blank">{ti('button')} · @biomama_care</a></li>
             {EMAIL && <li><a href={`mailto:${EMAIL}`}>{EMAIL}</a></li>}
           </ul>
         </div>

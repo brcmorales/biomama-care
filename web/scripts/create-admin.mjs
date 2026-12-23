@@ -1,4 +1,4 @@
-// Creates the first administrator (or promotes an existing account). Run: npm run admin:create
+// Creates a separate administrator account; never promotes a public account. Run: npm run admin:create
 // The password is typed hidden, never stored in a file or shell history.
 // Admin accounts can NEVER be created from the website: this script is the only way.
 import { createRequire } from 'node:module';
@@ -26,10 +26,10 @@ const db = new PrismaClient();
 try {
   const existing = await db.user.findUnique({ where: { email } });
   if (existing) {
-    if (existing.role === 'ADMIN') { console.log('This account is already an admin.'); process.exit(0); }
-    await db.user.update({ where: { id: existing.id }, data: { role: 'ADMIN', emailVerifiedAt: existing.emailVerifiedAt ?? new Date() } });
-    await db.auditLog.create({ data: { actorId: existing.id, action: 'admin.promoted', entity: 'User', entityId: existing.id } });
-    console.log('Existing account promoted to admin (password unchanged).');
+    // An existing client may have registered this address or still have live
+    // browser/mobile sessions. Never turn those sessions into administrator access.
+    console.error('Address already in use. Use a separate, owner-controlled admin address.');
+    process.exitCode = 1;
   } else {
     const fullName = (await ask('Full name: ')).trim();
     const password = await ask('Password (min 14 characters): ', true);

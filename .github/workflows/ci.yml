@@ -18,10 +18,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install
+      - run: npm ci
       - run: npx prisma generate
       - run: npm run typecheck
+      - run: npm test --if-present
       - run: npm run build
+      - run: npm run test:smoke
       - run: npm audit --omit=dev --audit-level=high
   secrets:
     runs-on: ubuntu-latest

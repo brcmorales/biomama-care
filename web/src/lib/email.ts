@@ -1,26 +1,37 @@
 import 'server-only';
 
-// Transactional e-mail through Resend's HTTP API (no extra package needed).
-// If it is not configured the site keeps working: in development the message is printed to the
-// server console; in production nothing is printed (a link is a credential and must not reach logs).
 const isProd = () => process.env.NODE_ENV === 'production';
 
-export const siteUrl = () => (process.env.SITE_URL ?? (isProd() ? '' : 'http://localhost:3000')).replace(/\/+$/, '');
-
-export function emailConfigured(): boolean {
-  return Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM && siteUrl());
+// Never derive a credential-bearing URL from request/forwarded headers. Require a
+// bare HTTPS origin in production, with no userinfo, path, query or fragment.
+export function siteUrl(): string {
+  const raw = process.env.SITE_URL ?? (isProd() ? '' : 'http://localhost:3000');
+  try {
+    const url = new URL(raw);
+    if (url.username || url.password || url.search || url.hash || url.pathname !== '/') return '';
+    if (url.protocol !== 'https:' && (isProd() || url.protocol !== 'http:')) return '';
+    return url.origin;
+  } catch { return ''; }
 }
 
-// Links are built from SITE_URL, never from request headers (prevents host-header poisoning).
+export function emailConfigured(): boolean {
+  return Boolean(process.env.RESEND_API_KEY?.trim() && process.env.EMAIL_FROM?.trim() && siteUrl());
+}
+
 export function buildLink(lang: string, path: string, token: string): string {
-  const prefix = lang === 'pt' ? '/pt' : '';
+  if (!siteUrl() || !['/reset-password', '/verify-email'].includes(path)) throw new Error('Invalid account link configuration');
+  const prefix = lang === 'pt' ? '/pt' : '/en';
   return `${siteUrl()}${prefix}${path}?token=${encodeURIComponent(token)}`;
 }
 
 export async function sendEmail(input: { to: string; subject: string; text: string; html?: string }): Promise<void> {
   if (!emailConfigured()) {
-    if (!isProd()) console.log(`\n[e-mail not configured - dev preview]\nTo: ${input.to}\nSubject: ${input.subject}\n\n${input.text}\n`);
-    return;
+    // Local development only; never print links or personal data to production logs.
+    if (!isProd()) {
+      console.log(`\n[e-mail not configured - dev preview]\nTo: ${input.to}\nSubject: ${input.subject}\n\n${input.text}\n`);
+      return;
+    }
+    throw new Error('Transactional email is not configured');
   }
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',

@@ -14,5 +14,5 @@ export async function listServices(opts: { onlyActive: boolean }) {
 
 export function formatPrice(cents: number | null, locale: string): string | null {
   if (cents == null) return null;
-  return new Intl.NumberFormat(locale === 'pt' ? 'pt-IE' : 'en-IE', { style: 'currency', currency: 'EUR' }).format(cents / 100);
+  return new Intl.NumberFormat(locale === 'pt' ? 'pt-BR' : 'en-IE', { style: 'currency', currency: 'EUR' }).format(cents / 100);
 }

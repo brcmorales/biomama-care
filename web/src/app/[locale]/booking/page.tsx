@@ -4,12 +4,13 @@ import { bookAppointmentAction, cancelAppointmentAction } from '@/actions/bookin
 import { Link, redirect } from '@/i18n/navigation';
 import { ACTIVE_STATUSES, getAvailableSlots, type DaySlots } from '@/lib/availability';
 import { db } from '@/lib/db';
-import { listServices } from '@/lib/services';
+import { bookingLaunchReady, healthConsentVersion, termsVersion } from '@/lib/booking-consent';
+import { formatPrice, listServices } from '@/lib/services';
 import { getSessionUser } from '@/lib/session';
 import { TZ } from '@/lib/time';
 import { emailVerificationRequired } from '@/lib/verification';
 
-const ERRORS = ['taken', 'limit', 'invalid', 'tooLate', 'notFound', 'calendarDown', 'verify'] as const;
+const ERRORS = ['taken', 'limit', 'invalid', 'tooLate', 'notFound', 'calendarDown', 'verify', 'paused', 'acceptTerms', 'quoteChanged', 'busy', 'rateLimited'] as const;
 const MAX_DAYS_SHOWN = 21;
 
 export default async function BookingPage({
@@ -27,9 +28,11 @@ export default async function BookingPage({
   const user = await getSessionUser();
   if (!user) redirect({ href: { pathname: '/login', query: { next: '/booking' } }, locale });
 
+  if (user!.role !== 'CLIENT') redirect({ href: '/admin', locale });
+
   const t = await getTranslations('booking');
   const pt = locale === 'pt';
-  const loc = pt ? 'pt-PT' : 'en-IE';
+  const loc = pt ? 'pt-BR' : 'en-IE';
 
   const [services, mine] = await Promise.all([
     listServices({ onlyActive: true }),
@@ -40,15 +43,18 @@ export default async function BookingPage({
     }),
   ]);
 
-  const needsVerify = user!.role === 'CLIENT' && emailVerificationRequired() && !user!.emailVerifiedAt;
-  const selected = needsVerify ? undefined : services.find((s) => s.slug === sp.service);
+  const bookingPaused = !bookingLaunchReady();
+  const needsVerify = emailVerificationRequired() && !user!.emailVerifiedAt;
+  const bookable = (service: { priceCents: number | null; currency: string }) =>
+    service.priceCents !== null && service.priceCents >= 0 && service.currency === 'EUR';
+  const selected = bookingPaused || needsVerify ? undefined : services.find((s) => s.slug === sp.service && bookable(s));
   let days: DaySlots[] = [];
   let calendarDown = false;
   if (selected) {
     try {
       days = (await getAvailableSlots(selected.durationMin)).slice(0, MAX_DAYS_SHOWN);
-    } catch (error) {
-      console.error('availability failed', error);
+    } catch {
+      console.error('availability failed');
       calendarDown = true;
     }
   }
@@ -64,7 +70,6 @@ export default async function BookingPage({
         <p className="eyebrow">{t('hello', { name: user!.fullName })}</p>
         <h1>{t('title')}</h1>
         <p className="lead">{t('intro')}</p>
-        <p className="note">{t.rich('termsNote', { link: (chunks) => <Link href="/terms">{chunks}</Link> })}</p>
 
         {sp.booked && <p className="okmsg" role="status">{t('booked')}</p>}
         {sp.verified && <p className="okmsg" role="status">{t('verifiedOk')}</p>}
@@ -91,7 +96,9 @@ export default async function BookingPage({
           </div>
         )}
 
-        {needsVerify && (
+        {bookingPaused && error !== 'paused' && <p className="error" role="status">{t('errors.paused')}</p>}
+
+        {!bookingPaused && needsVerify && (
           <div className="card" style={{ marginTop: '2rem' }}>
             <h2 style={{ fontSize: '1.4rem' }}>{t('verifyTitle')}</h2>
             <p>{t('verifyText')}</p>
@@ -101,16 +108,21 @@ export default async function BookingPage({
           </div>
         )}
 
-        {!needsVerify && <>
+        {!bookingPaused && !needsVerify && <>
         <h2 style={{ fontSize: '1.4rem', marginTop: '2.5rem' }}>{t('chooseService')}</h2>
         <div className="grid cols-3">
           {services.map((s) => (
             <article className="card" key={s.id} style={s.id === selected?.id ? { borderColor: 'var(--teal)', borderWidth: 2 } : undefined}>
               <h3>{pt ? s.namePt : s.nameEn}</h3>
               <p>{pt ? s.descriptionPt : s.descriptionEn}</p>
-              <Link className="btn small ghost" href={{ pathname: '/booking', query: { service: s.slug } }}>
-                {s.id === selected?.id ? t('selected') : t('choose')}
-              </Link>
+              {bookable(s) ? (
+                <>
+                  <p>{t('quote', { price: formatPrice(s.priceCents, locale)!, duration: s.durationMin })}</p>
+                  <Link className="btn small ghost" href={{ pathname: '/booking', query: { service: s.slug } }}>
+                    {s.id === selected?.id ? t('selected') : t('choose')}
+                  </Link>
+                </>
+              ) : <p className="note">{t('unpriced')}</p>}
             </article>
           ))}
         </div>
@@ -121,20 +133,38 @@ export default async function BookingPage({
             <p className="note">{t('timezoneNote')}</p>
             {calendarDown && <p className="error" role="alert">{t('errors.calendarDown')}</p>}
             {!calendarDown && days.length === 0 && <p>{t('noSlots')}</p>}
-            {days.map(({ day, slots }) => (
-              <div key={day.toISOString()} style={{ marginBottom: '1.2rem' }}>
-                <h3 style={{ fontSize: '1.05rem', textTransform: 'capitalize' }}>{dayFmt.format(day)}</h3>
-                <div className="slots">
-                  {slots.map((s) => (
-                    <form action={bookAppointmentAction} key={s.toISOString()}>
-                      <input type="hidden" name="serviceId" value={selected.id} />
-                      <input type="hidden" name="startsAt" value={s.toISOString()} />
-                      <button className="slot" type="submit">{timeFmt.format(s)}</button>
-                    </form>
-                  ))}
-                </div>
-              </div>
-            ))}
+            {days.length > 0 && (
+              <form action={bookAppointmentAction} className="form">
+                <input type="hidden" name="serviceId" value={selected.id} />
+                <input type="hidden" name="quotedPrice" value={selected.priceCents!} />
+                <input type="hidden" name="quotedDuration" value={selected.durationMin} />
+                <input type="hidden" name="termsVersion" value={termsVersion()} />
+                <input type="hidden" name="healthConsentVersion" value={healthConsentVersion()} />
+                {days.map(({ day, slots }) => (
+                  <fieldset key={day.toISOString()} style={{ border: 0, padding: 0, minWidth: 0 }}>
+                    <legend style={{ fontSize: '1.05rem', fontWeight: 'bold', textTransform: 'capitalize' }}>{dayFmt.format(day)}</legend>
+                    <div className="slots">
+                      {slots.map((s) => (
+                        <label className="slot check" key={s.toISOString()}>
+                          <input type="radio" name="startsAt" value={s.toISOString()} required />
+                          <span>{timeFmt.format(s)}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
+                ))}
+                <p><strong>{t('quote', { price: formatPrice(selected.priceCents, locale)!, duration: selected.durationMin })}</strong></p>
+                <label className="check">
+                  <input type="checkbox" name="acceptTerms" required />
+                  <span>{t.rich('acceptTerms', { link: (chunks) => <Link href="/terms" target="_blank" rel="noopener noreferrer">{chunks}</Link> })}</span>
+                </label>
+                <label className="check">
+                  <input type="checkbox" name="acceptHealth" required />
+                  <span>{t.rich('acceptHealth', { link: (chunks) => <Link href="/privacy" target="_blank" rel="noopener noreferrer">{chunks}</Link> })}</span>
+                </label>
+                <button className="btn" type="submit">{t(selected.priceCents! > 0 ? 'confirmPaid' : 'confirm')}</button>
+              </form>
+            )}
             <p className="note">{t('paymentNote')}</p>
           </div>
         )}

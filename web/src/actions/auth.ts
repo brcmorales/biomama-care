@@ -1,13 +1,15 @@
 'use server';
 
+import { headers } from 'next/headers';
+import { authAttemptAllowed } from '@/lib/auth-rate-limit';
 import { getLocale } from 'next-intl/server';
 import { z } from 'zod';
 import { redirect } from '@/i18n/navigation';
-import { registerClient } from '@/lib/accounts';
+import { registerClient, registrationAvailable } from '@/lib/accounts';
 import { checkCredentials } from '@/lib/credentials';
 import { createSession, destroySession } from '@/lib/session';
 
-export type FormState = { error?: 'validation' | 'invalid' | 'emailTaken' | 'consent' };
+export type FormState = { error?: 'validation' | 'invalid' | 'emailTaken' | 'consent' | 'unavailable' };
 
 // Only allow redirects to known internal pages (prevents open redirects).
 const SAFE_NEXT = new Set(['/booking', '/admin']);
@@ -39,9 +41,12 @@ export async function registerAction(_prev: FormState, formData: FormData): Prom
   });
   if (!parsed.success) return { error: 'validation' };
 
-  const result = await registerClient({ ...parsed.data, language: locale });
-  // TODO: answer generically once e-mail sending is live, to avoid revealing registered e-mails.
-  if (!result.ok) return { error: result.error };
+  if (!registrationAvailable()) return { error: 'unavailable' };
+  // Same response for existing addresses and throttled attempts; never disclose account existence.
+  if (await authAttemptAllowed('register', parsed.data.email, await headers())) {
+    const result = await registerClient({ ...parsed.data, language: locale });
+    if (!result.ok) return { error: result.error };
+  }
 
   redirect({ href: { pathname: '/login', query: { registered: '1' } }, locale });
   return {};
@@ -53,10 +58,12 @@ export async function loginAction(_prev: FormState, formData: FormData): Promise
   if (!parsed.success) return { error: 'invalid' };
 
   // Same generic message for unknown e-mail, wrong password and locked account.
-  const user = await checkCredentials(parsed.data.email, parsed.data.password);
-  if (!user) return { error: 'invalid' };
+  if (!await authAttemptAllowed('login', parsed.data.email, await headers())) return { error: 'invalid' };
+  const credentials = await checkCredentials(parsed.data.email, parsed.data.password);
+  if (!credentials) return { error: 'invalid' };
 
-  await createSession(user.id);
+  await createSession(credentials);
+  const user = credentials.user;
   const next = safeNext(formData.get('next'));
   // Never let a client reach /admin through the redirect: the page itself enforces the role anyway.
   redirect({ href: user.role === 'ADMIN' && next === '/' ? '/admin' : next, locale });

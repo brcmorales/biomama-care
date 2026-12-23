@@ -2,16 +2,22 @@ export default String.raw`# Cookie Policy
 
 *Last updated: {{lastUpdated}}*
 
-Cookies are small files stored on your device. In Ireland, cookies that are not strictly necessary need your **consent** before they are set.
+Cookies are small pieces of information stored on your device. Under Irish ePrivacy rules, storage or access to information on your device generally requires prior consent, except where an applicable exemption applies.
 
-**This site only uses strictly necessary cookies, so it does not show a cookie banner.** If we ever add analytics or marketing tools, we will ask for your consent first and update this page.
-
-| Cookie | Purpose | How long | Consent needed? |
+## Cookies used by the website
+| Cookie | Purpose | Duration | Consent |
 |---|---|---|---|
-| bc_session | Keeps you logged in securely (it holds a random code, never your password) | Up to 14 days, or until you log out | No (strictly necessary) |
-| NEXT_LOCALE | Remembers your language (English or Portuguese) | Up to 1 year | No (strictly necessary for the language you chose) |
+| bc_session | Keeps you signed in when you request an account session. Contains a random identifier, not your password. | Up to 14 days for a client account; up to 8 hours for an administrator; ends on sign-out | Exempt: necessary for the requested login session |
 
-We do not use advertising or tracking cookies. Fonts are served from our own site, not from third parties.
+The language is selected through the English or Portuguese page address. The current application does not set a language-preference cookie. A NEXT_LOCALE cookie from an older version may remain on your device until it expires or you delete it; it is no longer read or updated by the application.
 
-Questions: {{privacyEmail}}. More about how we handle data in our [Privacy Policy](/privacy).
+The current website code does not load analytics, advertising tags, embedded social feeds or marketing pixels. Fonts are served by the website itself. External links, including Instagram and WhatsApp, take you to other providers; their own tracking and privacy rules apply when you follow a link.
+
+When only necessary exempt cookies are used, no opt-in banner is required. We will verify the actual deployed website, hosting configuration and any third-party tools before making that determination. [PENDING: CONFIRM THE PRODUCTION COOKIE AND TRACKING INVENTORY, INCLUDING HOSTING OR PLATFORM-ADDED TECHNOLOGIES.]
+
+If we introduce non-exempt tracking, we will obtain prior consent, allow you to refuse it and offer a way to withdraw or change your choices.
+
+You can sign out to end your login session, or clear website cookies in your browser. Blocking required cookies may prevent sign-in and account features.
+
+Questions: {{privacyEmail}}. See our [Privacy Policy](/privacy) for more information.
 `;

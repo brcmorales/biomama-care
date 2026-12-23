@@ -39,7 +39,7 @@ export default async function LocaleLayout({
   const messages = await getMessages();
 
   return (
-    <html lang={locale === 'pt' ? 'pt' : 'en-IE'} className={`${playfair.variable} ${quicksand.variable} ${nunito.variable}`}>
+    <html lang={locale === 'pt' ? 'pt-BR' : 'en-IE'} className={`${playfair.variable} ${quicksand.variable} ${nunito.variable}`}>
       <body>
         <NextIntlClientProvider messages={messages}>
           <Header />
