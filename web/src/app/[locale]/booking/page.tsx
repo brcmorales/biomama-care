@@ -8,9 +8,13 @@ import { bookingLaunchReady, healthConsentVersion, termsVersion } from '@/lib/bo
 import { formatPrice, listServices } from '@/lib/services';
 import { getSessionUser } from '@/lib/session';
 import { TZ } from '@/lib/time';
-import { emailVerificationRequired } from '@/lib/verification';
+import { bookingIdentityVerified } from '@/lib/verification';
+import { instagramUrl, whatsappUrl } from '@/config/social';
+import { businessBookingChat } from '@/lib/whatsapp-contact';
+import { decryptBookingContact } from '@/lib/appointment-contact';
+import BookingPhoneField from '@/components/BookingPhoneField';
 
-const ERRORS = ['taken', 'limit', 'invalid', 'tooLate', 'notFound', 'calendarDown', 'verify', 'paused', 'acceptTerms', 'quoteChanged', 'busy', 'rateLimited'] as const;
+const ERRORS = ['taken', 'limit', 'invalid', 'tooLate', 'notFound', 'calendarDown', 'verify', 'paused', 'acceptTerms', 'quoteChanged', 'busy', 'rateLimited', 'phoneInvalid', 'pendingExisting'] as const;
 const MAX_DAYS_SHOWN = 21;
 
 export default async function BookingPage({
@@ -24,8 +28,27 @@ export default async function BookingPage({
   const sp = await searchParams;
   setRequestLocale(locale);
 
-  // Booking is only for registered clients: everyone else is sent to log in.
+  // Visitors can reach the public coming-soon screen without signing in or
+  // collecting personal information; existing clients can still manage bookings.
   const user = await getSessionUser();
+  const bookingPaused = !bookingLaunchReady();
+  if (!user && bookingPaused) {
+    const t = await getTranslations('booking');
+    return (
+      <section className="section">
+        <div className="wrap" style={{ maxWidth: 720 }}>
+          <div className="card">
+            <p className="eyebrow">Biomama Care</p>
+            <h1>{t('comingSoonTitle')}</h1>
+            <p className="lead">{t('comingSoonText')}</p>
+            <a className="btn" href={instagramUrl} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">{t('followInstagram')}</a>
+            <p className="note">{t('comingSoonNote')}</p>
+            <Link className="btn ghost small" href="/services">{t('backToServices')}</Link>
+          </div>
+        </div>
+      </section>
+    );
+  }
   if (!user) redirect({ href: { pathname: '/login', query: { next: '/booking' } }, locale });
 
   if (user!.role !== 'CLIENT') redirect({ href: '/admin', locale });
@@ -43,8 +66,10 @@ export default async function BookingPage({
     }),
   ]);
 
-  const bookingPaused = !bookingLaunchReady();
-  const needsVerify = emailVerificationRequired() && !user!.emailVerifiedAt;
+  const justBooked = mine.find((appointment) => appointment.id === sp.booked);
+  const bookedPhone = justBooked ? decryptBookingContact(justBooked.id, justBooked.whatsappContactEncrypted) : null;
+  const businessChat = justBooked?.status === 'PENDING' && bookedPhone ? businessBookingChat(whatsappUrl(), locale, justBooked.id, bookedPhone) : null;
+  const needsVerify = !bookingIdentityVerified(user!);
   const bookable = (service: { priceCents: number | null; currency: string }) =>
     service.priceCents !== null && service.priceCents >= 0 && service.currency === 'EUR';
   const selected = bookingPaused || needsVerify ? undefined : services.find((s) => s.slug === sp.service && bookable(s));
@@ -71,7 +96,14 @@ export default async function BookingPage({
         <h1>{t('title')}</h1>
         <p className="lead">{t('intro')}</p>
 
-        {sp.booked && <p className="okmsg" role="status">{t('booked')}</p>}
+        {justBooked && (
+          <div className="card" style={{ marginTop: '1.5rem' }}>
+            <p className="okmsg" role="status">{t(justBooked.status === 'PENDING' ? 'bookedPending' : 'booked')}</p>
+            <p>{t('bookingReference')}: <strong>{justBooked.id}</strong></p>
+            {businessChat && <a className="btn" href={businessChat} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">{t('confirmWhatsApp')}</a>}
+            {businessChat && <p className="note">{t('whatsAppNote')}</p>}
+          </div>
+        )}
         {sp.verified && <p className="okmsg" role="status">{t('verifiedOk')}</p>}
         {sp.verification && <p className="okmsg" role="status">{t('verificationSent')}</p>}
         {sp.cancelled && <p className="okmsg" role="status">{t('cancelled')}</p>}
@@ -81,16 +113,21 @@ export default async function BookingPage({
           <div style={{ marginTop: '2rem' }}>
             <h2 style={{ fontSize: '1.4rem' }}>{t('mineTitle')}</h2>
             <div className="grid cols-2">
-              {mine.map((a) => (
+              {mine.map((a) => {
+                const phone = decryptBookingContact(a.id, a.whatsappContactEncrypted);
+                const chat = a.status === 'PENDING' && phone ? businessBookingChat(whatsappUrl(), locale, a.id, phone) : null;
+                return (
                 <article className="card" key={a.id}>
                   <h3>{pt ? a.service.namePt : a.service.nameEn}</h3>
-                  <p>{whenFmt.format(a.startsAt)}</p>
+                  <p>{whenFmt.format(a.startsAt)} · {t(a.status === 'PENDING' ? 'statusPending' : 'statusConfirmed')}</p>
+                  {chat && <a className="btn ghost small" href={chat} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">{t('confirmWhatsApp')}</a>}
                   <form action={cancelAppointmentAction}>
                     <input type="hidden" name="id" value={a.id} />
                     <button className="btn ghost small" type="submit">{t('cancel')}</button>
                   </form>
                 </article>
-              ))}
+                );
+              })}
             </div>
             <p className="note">{t('cancelNote')}</p>
           </div>
@@ -153,6 +190,7 @@ export default async function BookingPage({
                     </div>
                   </fieldset>
                 ))}
+                <BookingPhoneField />
                 <p><strong>{t('quote', { price: formatPrice(selected.priceCents, locale)!, duration: selected.durationMin })}</strong></p>
                 <label className="check">
                   <input type="checkbox" name="acceptTerms" required />

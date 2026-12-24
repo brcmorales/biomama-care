@@ -42,12 +42,22 @@ try {
   for (const locale of ['en', 'pt']) {
     const rp = await get(`/${locale}/register`);
     assert.equal(rp.status, 200);
-    assert.ok(!(await rp.text()).includes('name="fullName"'), 'Unapproved legal gate hides registration form');
-    for (const p of ['admin', 'booking']) {
+    const registrationHtml = await rp.text();
+    assert.ok(!registrationHtml.includes('name="username"') && !registrationHtml.includes('name="fullName"') && !registrationHtml.includes('name="email"'), 'Unapproved legal gate hides registration form');
+    for (const p of ['admin']) {
       const res = await get(`/${locale}/${p}`);
       assert.equal(res.status, 307);
       assert.match(res.headers.get('location') ?? '', /\/login/);
     }
+    const booking = await get(`/${locale}/booking`);
+    assert.equal(booking.status, 200);
+    const closed = await booking.text();
+    assert.ok(closed.includes(locale === 'pt' ? 'Agendamentos em breve!' : 'Online booking coming soon!'));
+    assert.ok(!closed.includes('name="phoneDigits"') && !closed.includes('name="startsAt"'));
+    assert.equal(booking.headers.get('set-cookie'), null);
+    const services = await get(`/${locale}/services`);
+    assert.equal(services.status, 200, 'pre-launch catalogue works without database');
+    assert.ok((await services.text()).includes(locale === 'pt' ? 'Preparação pré-natal' : 'Prenatal preparation'));
     for (const p of ['privacy', 'cookies', 'terms']) {
       assert.equal((await get(`/${locale}/${p}`)).status, 200);
     }
@@ -56,7 +66,7 @@ try {
   assert.equal(me.status, 401);
   assert.match(me.headers.get('cache-control') ?? '', /no-store/);
   const register = await get('/api/v1/auth/register', { method: 'POST', headers: {'content-type':'application/json'}, body: JSON.stringify({
-    fullName: 'Synthetic Test', email: 'test@example.invalid', password: 'not-a-real-password-123', acceptPrivacy: true, language: 'en',
+    username: 'synthetic-test', password: 'not-a-real-password-123', acceptPrivacy: true, language: 'en',
   }) });
   assert.equal(register.status, 503);
   console.log('Production smoke checks passed: locale routes, CSP, Instagram, legal gate, anonymous authorization and API cache controls.');

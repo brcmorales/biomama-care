@@ -4,6 +4,7 @@ import { useActionState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import type { FormState } from '@/actions/auth';
+import RecoveryCodeNotice from './RecoveryCodeNotice';
 
 type Props = {
   mode: 'login' | 'register';
@@ -15,27 +16,18 @@ export default function AuthForm({ mode, action, next }: Props) {
   const t = useTranslations('auth');
   const [state, formAction, pending] = useActionState<FormState, FormData>(action, {});
   const isRegister = mode === 'register';
+  if (isRegister && state.recoveryCode) return <RecoveryCodeNotice code={state.recoveryCode} username={state.username} />;
 
   return (
     <form action={formAction} className="form" noValidate={false}>
       {state.error && <p className="error" role="alert">{t(`errors.${state.error}`)}</p>}
       {next && <input type="hidden" name="next" value={next} />}
-      {isRegister && (
-        <div className="field">
-          <label htmlFor="fullName">{t('fullName')}</label>
-          <input id="fullName" name="fullName" type="text" autoComplete="name" required minLength={2} maxLength={120} />
-        </div>
-      )}
       <div className="field">
-        <label htmlFor="email">{t('email')}</label>
-        <input id="email" name="email" type="email" autoComplete="email" required maxLength={254} />
+        <label htmlFor="identifier">{t(isRegister ? 'username' : 'loginIdentifier')}</label>
+        <input id="identifier" name={isRegister ? 'username' : 'identifier'} type="text" autoComplete="username"
+          autoCapitalize="none" spellCheck={false} required minLength={isRegister ? 3 : 1} maxLength={isRegister ? 32 : 254} />
+        {isRegister && <p className="hint">{t('usernameHint')}</p>}
       </div>
-      {isRegister && (
-        <div className="field">
-          <label htmlFor="phone">{t('phone')}</label>
-          <input id="phone" name="phone" type="tel" autoComplete="tel" maxLength={30} />
-        </div>
-      )}
       <div className="field">
         <label htmlFor="password">{t('password')}</label>
         <input

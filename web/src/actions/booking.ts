@@ -9,9 +9,11 @@ import { ACTIVE_STATUSES, CANCEL_NOTICE_HOURS, HORIZON_DAYS, MAX_ACTIVE_PER_CLIE
 import { authAttemptAllowed } from '@/lib/auth-rate-limit';
 import { bookingLaunchReady, healthConsentVersion, termsVersion } from '@/lib/booking-consent';
 import { db } from '@/lib/db';
-import { calendarConnected, createCalendarEvent, deleteCalendarEvent, getBusyRanges } from '@/lib/google-calendar';
+import { deleteCalendarEvent, getBusyRanges } from '@/lib/google-calendar';
 import { getSessionUser } from '@/lib/session';
-import { emailVerificationRequired } from '@/lib/verification';
+import { bookingIdentityVerified } from '@/lib/verification';
+import { bookingPhone } from '@/lib/whatsapp-contact';
+import { bookingContactConfigured, encryptBookingContact } from '@/lib/appointment-contact';
 
 // These actions never return data: they always redirect back to /booking with a short status code.
 function backTo(locale: string, query: Record<string, string>): never {
@@ -27,7 +29,7 @@ const bookSchema = z.object({
 
 type BookingResult =
   | { error: string }
-  | { appointmentId: string; calendarEventId: string | null };
+  | { appointmentId: string };
 
 export async function bookAppointmentAction(formData: FormData): Promise<void> {
   const locale = await getLocale();
@@ -37,7 +39,7 @@ export async function bookAppointmentAction(formData: FormData): Promise<void> {
 
   // A client can read existing appointments and cancel them even if new booking is paused.
   if (!bookingLaunchReady()) return backTo(locale, { error: 'paused' });
-  if (emailVerificationRequired() && !user.emailVerifiedAt) return backTo(locale, { error: 'verify' });
+  if (!bookingIdentityVerified(user)) return backTo(locale, { error: 'verify' });
 
   const terms = termsVersion();
   const health = healthConsentVersion();
@@ -53,6 +55,13 @@ export async function bookAppointmentAction(formData: FormData): Promise<void> {
     quotedDuration: formData.get('quotedDuration'),
   });
   if (!parsed.success) return backTo(locale, { error: 'invalid' });
+  const country = formData.get('phoneCountry');
+  const code = formData.get('otherCountryCode') ?? '';
+  const digits = formData.get('phoneDigits');
+  const phone = typeof country === 'string' && typeof code === 'string' && typeof digits === 'string'
+    ? bookingPhone(country, code, digits) : null;
+  if (!phone || formData.get('acceptWhatsApp') !== 'on') return backTo(locale, { error: 'phoneInvalid' });
+  if (!bookingContactConfigured()) return backTo(locale, { error: 'paused' });
 
   let allowed = false;
   try {
@@ -97,9 +106,9 @@ export async function bookAppointmentAction(formData: FormData): Promise<void> {
 
       const currentUser = await tx.user.findFirst({
         where: { id: user.id, role: 'CLIENT', deletedAt: null },
-        select: { emailVerifiedAt: true },
+        select: { emailVerifiedAt: true, username: true, email: true },
       });
-      if (!currentUser || (emailVerificationRequired() && !currentUser.emailVerifiedAt)) return { error: 'verify' };
+      if (!currentUser || !bookingIdentityVerified(currentUser)) return { error: 'verify' };
 
       const currentService = await tx.service.findFirst({ where: { id: service.id, isActive: true } });
       if (!currentService || currentService.currency !== 'EUR' || currentService.priceCents !== price || currentService.durationMin !== duration) {
@@ -115,12 +124,19 @@ export async function bookAppointmentAction(formData: FormData): Promise<void> {
         where: { clientId: user.id, status: { in: ACTIVE_STATUSES }, startsAt: { gte: new Date() } },
       });
       if (active >= MAX_ACTIVE_PER_CLIENT) return { error: 'limit' };
+      const pending = await tx.appointment.count({
+        where: { clientId: user.id, status: 'PENDING', startsAt: { gte: new Date() } },
+      });
+      if (pending) return { error: 'pendingExisting' };
 
-      // Allocate a separate random event identifier first. A timeout cannot lose the ID,
-      // and cancellation can remove a possibly-created event even after an ambiguous response.
-      const calendarEventId = calendarConnected() ? randomUUID().replaceAll('-', '') : null;
+      // The slot is reserved in our database, but is NOT confirmed in Google
+      // Calendar until Dayse matches the incoming WhatsApp reference and number.
+      const appointmentId = randomUUID();
       const created = await tx.appointment.create({
-        data: { clientId: user.id, serviceId: currentService.id, startsAt: start, endsAt: end, status: 'CONFIRMED', priceCents: price, calendarEventId },
+        data: {
+          id: appointmentId, clientId: user.id, serviceId: currentService.id, startsAt: start, endsAt: end,
+          status: 'PENDING', priceCents: price, whatsappContactEncrypted: encryptBookingContact(appointmentId, phone),
+        },
         select: { id: true },
       });
       await tx.consent.createMany({ data: [
@@ -130,11 +146,12 @@ export async function bookAppointmentAction(formData: FormData): Promise<void> {
       // Link the accepted document versions directly to this particular appointment
       // as well as storing the user-level consent records used for privacy requests.
       await tx.auditLog.createMany({ data: [
-        { actorId: user.id, action: 'appointment.create', entity: 'Appointment', entityId: created.id },
+        { actorId: user.id, action: 'appointment.request', entity: 'Appointment', entityId: created.id },
+        { actorId: user.id, action: 'appointment.whatsapp.accepted:' + terms, entity: 'Appointment', entityId: created.id },
         { actorId: user.id, action: `appointment.terms.accepted:${terms}`, entity: 'Appointment', entityId: created.id },
         { actorId: user.id, action: `appointment.health.consent:${health}`, entity: 'Appointment', entityId: created.id },
       ] });
-      return { appointmentId: created.id, calendarEventId };
+      return { appointmentId: created.id };
     });
   } catch (error) {
     // The independent database exclusion constraint, when applied, rejects overlaps too.
@@ -143,29 +160,7 @@ export async function bookAppointmentAction(formData: FormData): Promise<void> {
   }
   if ('error' in result) return back(result.error);
 
-  if (result.calendarEventId) {
-    try {
-      await createCalendarEvent({ eventId: result.calendarEventId, start, end });
-    } catch {
-      // The booking stands in the authoritative database. Retain the event ID for
-      // reconciliation rather than logging personal details or discarding identifiers.
-      console.error('calendar event creation failed');
-    }
-    try {
-      // Covers cancellation that completed before event insertion (including an
-      // insert with a lost response). A later cancellation also has the event ID.
-      const appointment = await db.appointment.findUnique({
-        where: { id: result.appointmentId }, select: { status: true },
-      });
-      if (!appointment || !ACTIVE_STATUSES.some((s) => s === appointment.status)) {
-        await deleteCalendarEvent(result.calendarEventId);
-      }
-    } catch {
-      console.error('calendar reconciliation failed');
-    }
-  }
-
-  return backTo(locale, { booked: '1' });
+  return backTo(locale, { booked: result.appointmentId });
 }
 
 export async function cancelAppointmentAction(formData: FormData): Promise<void> {

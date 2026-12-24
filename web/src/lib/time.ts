@@ -46,3 +46,17 @@ export function parseDublinLocal(value: string): Date | null {
   const [y, mo, d, h, mi] = m.slice(1).map(Number);
   return dublinScheduledTime(y, mo, d, h, mi);
 }
+
+// Calendar sends an email a whole number of minutes BEFORE the event. Compute
+// 08:00 in Europe/Dublin (including summer time) rather than server/UTC time.
+// A session before opening time cannot have an 08:00 pre-event reminder.
+// Avoid past alerts if an appointment is created near/after the morning cutoff.
+// Five minutes of margin allows the provider to create the reminder.
+export function morningReminderMinutes(startsAt: Date, now: Date): number | null {
+  if (!Number.isFinite(startsAt.getTime()) || !Number.isFinite(now.getTime())) return null;
+  const { y, m, d } = dublinToday(startsAt);
+  const morning = dublinToUtc(y, m, d, 8, 0);
+  const minutes = (startsAt.getTime() - morning.getTime()) / 60_000;
+  if (morning.getTime() <= now.getTime() + 5 * 60_000 || !Number.isInteger(minutes) || minutes < 0 || minutes > 40320) return null;
+  return minutes;
+}

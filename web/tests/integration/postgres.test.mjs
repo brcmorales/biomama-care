@@ -28,6 +28,7 @@ const env = {
   NODE_ENV: 'test',
   AUTH_RATE_LIMIT_SECRET: authSecret,
   ADMIN_MFA_KEY: randomBytes(32).toString('hex'),
+  BOOKING_CONTACT_KEY: randomBytes(32).toString('hex'),
   TERMS_VERSION: 'integration-terms-v1',
   HEALTH_CONSENT_VERSION: 'integration-health-v1',
 };
@@ -42,7 +43,7 @@ class NotFound extends Error {}
 // request context/navigation boundaries are replaced: this is a data/application
 // integration test, not an end-to-end test of Next's routing, middleware or CSRF.
 const compiledSources = new Map();
-function requestLoader(token, { Clock = Date } = {}) {
+function requestLoader(token, { Clock = Date, Fetch, Env = {} } = {}) {
   const modules = new Map();
   const boundary = {
     'server-only': {},
@@ -87,7 +88,7 @@ function requestLoader(token, { Clock = Date } = {}) {
     };
     const forbiddenFetch = async () => { throw new Error('External HTTP prohibited in database integration tests'); };
     new Function('module', 'exports', 'require', 'process', 'Date', 'fetch', compiledSources.get(filename))(
-      mod, mod.exports, dependency, { env }, Clock, forbiddenFetch,
+      mod, mod.exports, dependency, { env: { ...env, ...Env } }, Clock, Fetch ?? forbiddenFetch,
     );
     return mod.exports;
   }
@@ -119,6 +120,9 @@ const form = (start, overrides = {}) => {
     serviceId: fixture.service.id,
     startsAt: start.toISOString(),
     quotedPrice: '5000',
+    phoneCountry: 'BR',
+    phoneDigits: '11000000000',
+    acceptWhatsApp: 'on',
     quotedDuration: '60',
     acceptTerms: 'on',
     acceptHealth: 'on',
@@ -147,7 +151,7 @@ const cancel = (user, id) => {
   f.set('id', id);
   return actionResult(() => requestLoader(user.token)('actions/booking.ts').cancelAppointmentAction(f));
 };
-const booked = (result) => result?.pathname === '/booking' && result.query?.booked === '1';
+const booked = (result) => result?.pathname === '/booking' && /^[0-9a-f-]{36}$/.test(result.query?.booked ?? '');
 const err = (result) => result?.query?.error;
 const active = { in: ['PENDING', 'CONFIRMED'] };
 function expectedBucket(scope, account, timestamp) {
@@ -230,18 +234,26 @@ test('actual booking actions reject duplicates and overlaps across concurrent tr
   assert.equal(duplicate.filter(booked).length, 1);
   assert.ok(duplicate.some((r) => ['busy', 'taken'].includes(err(r))));
   const overlapStart = fixture.slots[1].slots[0];
-  const overlap = await Promise.all([book(a, overlapStart), book(b, plus(overlapStart, 30))]);
+  const c = await client('overlap-c');
+  const d = await client('overlap-d');
+  const overlap = await Promise.all([book(c, overlapStart), book(d, plus(overlapStart, 30))]);
   assert.equal(overlap.filter(booked).length, 1);
   assert.ok(overlap.some((r) => ['busy', 'taken'].includes(err(r))));
-  const rows = await db.appointment.findMany({ where: { clientId: { in: [a.id, b.id] }, status: active } });
+  const rows = await db.appointment.findMany({ where: { clientId: { in: [a.id, b.id, c.id, d.id] }, status: active } });
   assert.equal(rows.length, 2);
-  const consents = await db.consent.findMany({ where: { userId: { in: [a.id, b.id] } } });
+  const consents = await db.consent.findMany({ where: { userId: { in: [a.id, b.id, c.id, d.id] } } });
   assert.equal(consents.filter((r) => r.type === 'TERMS' && r.version === env.TERMS_VERSION).length, 2);
   assert.equal(consents.filter((r) => r.type === 'HEALTH_DATA' && r.version === env.HEALTH_CONSENT_VERSION).length, 2);
   for (const row of rows) {
     assert.equal(row.calendarEventId, null);
+    assert.equal(row.status, 'PENDING');
+    assert.ok(row.whatsappContactEncrypted);
+    assert.ok(!row.whatsappContactEncrypted.includes('11000000000'));
+    const contact = requestLoader()('lib/appointment-contact.ts');
+    assert.equal(contact.decryptBookingContact(row.id, row.whatsappContactEncrypted), '+5511000000000');
+    assert.equal(contact.decryptBookingContact(randomUUID(), row.whatsappContactEncrypted), null);
     assert.equal(row.priceCents, 5000);
-    assert.equal(await db.auditLog.count({ where: { entity: 'Appointment', entityId: row.id } }), 3);
+    assert.equal(await db.auditLog.count({ where: { entity: 'Appointment', entityId: row.id } }), 4);
   }
 });
 
@@ -264,15 +276,18 @@ test('database itself refuses overlap and invalid ranges, independently of app l
   assert.equal((await db.appointment.findUnique({ where: { id: cancelled.id } })).status, 'CANCELLED');
 });
 
-test('application cap survives concurrent non-overlapping booking attempts', async () => {
+test('only one pending request per client; maximum active limit still enforced', async () => {
   const owner = await client('cap');
   const slots = fixture.slots[3].slots;
   assert.ok(booked(await book(owner, slots[0])));
-  assert.ok(booked(await book(owner, slots[2])));
-  const results = await Promise.all([book(owner, slots[4]), book(owner, slots[6])]);
-  assert.equal(results.filter(booked).length, 1);
-  assert.ok(results.some((r) => ['busy', 'limit'].includes(err(r))));
-  assert.equal(err(await book(owner, slots[8])), 'limit');
+  const blocked = await Promise.all([book(owner, slots[2]), book(owner, slots[4])]);
+  assert.ok(blocked.every((r) => ['busy', 'pendingExisting'].includes(err(r))));
+  assert.equal(await db.appointment.count({ where: { clientId: owner.id, status: active } }), 1);
+  // Create confirmed rows directly in the disposable DB to exercise the active cap.
+  await db.appointment.createMany({ data: [slots[2], slots[4]].map((startsAt) => ({
+    clientId: owner.id, serviceId: fixture.service.id, startsAt, endsAt: plus(startsAt, 60), status: 'CONFIRMED', priceCents: 5000,
+  })) });
+  assert.equal(err(await book(owner, slots[6])), 'limit');
   assert.equal(await db.appointment.count({ where: { clientId: owner.id, status: active } }), 3);
 });
 
@@ -283,7 +298,7 @@ test('owner and eligible role are enforced; one concurrent cancellation commits 
   assert.ok(booked(await book(owner, start)));
   const appointment = await db.appointment.findFirstOrThrow({ where: { clientId: owner.id } });
   assert.equal(err(await cancel(outsider, appointment.id)), 'notFound');
-  assert.equal((await db.appointment.findUnique({ where: { id: appointment.id } })).status, 'CONFIRMED');
+  assert.equal((await db.appointment.findUnique({ where: { id: appointment.id } })).status, 'PENDING');
 
   // A client cannot turn the hidden ADMIN endpoint into a privileged operation.
   const adminAction = requestLoader(outsider.token)('actions/admin.ts').adminCancelAppointmentAction;
@@ -304,6 +319,8 @@ test('booking rejects stale consent versions and altered price before creating a
   assert.equal(err(await book(owner, start, { acceptHealth: undefined })), 'acceptTerms');
   assert.equal(err(await book(owner, start, { termsVersion: 'old-version' })), 'acceptTerms');
   assert.equal(err(await book(owner, start, { quotedPrice: '1' })), 'quoteChanged');
+  assert.equal(err(await book(owner, start, { phoneDigits: 'invalid' })), 'phoneInvalid');
+  assert.equal(err(await book(owner, start, { acceptWhatsApp: undefined })), 'phoneInvalid');
   assert.equal(await db.appointment.count({ where: { clientId: owner.id } }), 0);
   assert.equal(await db.consent.count({ where: { userId: owner.id } }), 0);
 });
@@ -440,4 +457,127 @@ test('auth maintenance dry-run is non-mutating; apply removes expired credential
   assert.ok(await db.auditLog.findUnique({ where: { id: audit.id } }));
   assert.ok(await db.consent.findUnique({ where: { id: consent.id } }));
   assert.ok(await db.user.findUnique({ where: { id: user.id } }));
+});
+
+test('alias signup stores no email, name or phone and issues one-time recovery without touching legacy users', async () => {
+  const alias = 'test-' + runId.replaceAll('-', '').slice(0, 20);
+  const load = requestLoader();
+  const initialPassword = 'synthetic-strong-original-password';
+  const accounts = load('lib/accounts.ts');
+  const registered = await accounts.registerClient({ username: alias.toUpperCase(), password: initialPassword, language: 'pt' });
+  assert.equal(registered.ok, true);
+  assert.equal(registered.username, alias);
+  assert.match(registered.recoveryCode, /^[A-Za-z0-9_-]{43}$/);
+  const user = await db.user.findUniqueOrThrow({ where: { username: alias } });
+  fixture.users.push(user);
+  assert.equal(user.fullName, alias, 'legacy display field is the alias, not a legal name');
+  assert.equal(user.email, null);
+  assert.equal(user.phone, null);
+  assert.equal(user.emailVerifiedAt, null);
+  assert.equal(user.recoveryCodeHash, hash(registered.recoveryCode));
+  assert.equal(user.role, 'CLIENT');
+  assert.equal(await load('lib/auth-tokens.ts').issueAuthToken(user.id, 'EMAIL_VERIFY', 3600_000), null, 'Alias account cannot receive mailbox tokens');
+  assert.equal(user.language, 'pt');
+  assert.equal((await accounts.registerClient({ username: alias, password: initialPassword, language: 'en' })).ok, false);
+  assert.ok(await db.consent.findFirst({ where: { userId: user.id, type: 'PRIVACY' } }));
+
+  const credentials = load('lib/credentials.ts');
+  const session = await credentials.checkCredentials(alias.toUpperCase(), initialPassword, { channel: 'browser' });
+  assert.equal(session.user.id, user.id);
+  assert.equal(session.user.emailVerifiedAt, null);
+  assert.equal(session.user.recoveryCodeHash, undefined);
+  assert.ok(await credentials.checkCredentials(alias, initialPassword, { channel: 'api' }));
+  const newPassword = 'synthetic-strong-replacement-password';
+  const recover = () => requestLoader()('lib/recovery.ts').recoverUsernameAccount({ username: alias, code: registered.recoveryCode, password: newPassword });
+  const results = await Promise.all([recover(), recover(), recover()]);
+  const codes = results.filter(Boolean);
+  assert.equal(codes.length, 1, 'recovery code can be used at most once in concurrent requests');
+  assert.notEqual(codes[0], registered.recoveryCode);
+  assert.equal(await db.session.count({ where: { userId: user.id } }), 0);
+  assert.equal(await credentials.checkCredentials(alias, initialPassword, { channel: 'api' }), null);
+  assert.ok(await credentials.checkCredentials(alias, newPassword, { channel: 'api' }));
+  assert.equal(await recover(), null, 'old code cannot reset a second time');
+  const changed = await db.user.findUniqueOrThrow({ where: { id: user.id } });
+  assert.equal(changed.recoveryCodeHash, hash(codes[0]));
+  assert.equal(changed.emailVerifiedAt, null);
+  assert.equal(await db.auditLog.count({ where: { actorId: user.id, action: 'password.recovery-code' } }), 1);
+});
+
+test('database requires a distinct account identity and disallows alias administrator or mailbox verification', async () => {
+  const alias = 'bad-' + runId.replaceAll('-', '').slice(0, 20);
+  const base = { username: alias, fullName: alias, recoveryCodeHash: hash(randomBytes(32)), passwordHash: 'test' };
+  await assert.rejects(() => db.user.create({ data: { ...base, role: 'ADMIN' } }));
+  await assert.rejects(() => db.user.create({ data: { ...base, email: 'fake@example.invalid' } }));
+  await assert.rejects(() => db.user.create({ data: { ...base, emailVerifiedAt: new Date() } }));
+  await assert.rejects(() => db.user.create({ data: { ...base, recoveryCodeHash: null } }));
+  await assert.rejects(() => db.user.create({ data: { fullName: 'Missing both identities', passwordHash: 'test' } }));
+});
+
+test('pending WhatsApp booking needs correct reference/number and admin, Calendar retries reconcile before confirming', async () => {
+  const owner = await client('whatsapp-owner');
+  const start = fixture.slots[5].slots.at(-1);
+  assert.ok(booked(await book(owner, start)));
+  const appointment = await db.appointment.findFirstOrThrow({ where: { clientId: owner.id } });
+  assert.equal(appointment.status, 'PENDING');
+  assert.equal(appointment.calendarEventId, null);
+
+  const admin = await db.user.create({ data: {
+    role: 'ADMIN', email: `fixture-${runId}-whatsapp-admin@example.invalid`, fullName: 'Synthetic Admin',
+    passwordHash: 'unused-test-hash', emailVerifiedAt: new Date(),
+  } });
+  fixture.users.push(admin);
+  const token = randomBytes(32).toString('base64url');
+  await db.session.create({ data: { userId: admin.id, tokenHash: hash(token), expiresAt: new Date(Date.now() + 3600_000) } });
+  const form = (reference = appointment.id, phone = '+5511000000000') => {
+    const f = new FormData();
+    f.set('id', appointment.id);
+    f.set('reference', reference);
+    f.set('phone', phone);
+    f.set('customerInitiated', 'on');
+    return f;
+  };
+  await assert.rejects(() => requestLoader(owner.token)('actions/admin.ts').adminConfirmAppointmentAction(form()), NotFound);
+  const calendarEnv = {
+    GOOGLE_CLIENT_ID: 'synthetic', GOOGLE_CLIENT_SECRET: 'synthetic',
+    GOOGLE_REFRESH_TOKEN: 'synthetic', GOOGLE_CALENDAR_ID: 'synthetic-calendar',
+    GOOGLE_CALENDAR_MORNING_REMINDERS: 'true', SITE_URL: 'https://example.invalid',
+  };
+  let events = new Map(), insertions = 0, fetches = 0;
+  const mock = async (input, init) => {
+    fetches++;
+    const u = new URL(input);
+    if (u.origin === 'https://oauth2.googleapis.com') return Response.json({ access_token: 'synthetic-token', expires_in: 3600 });
+    assert.equal(u.origin, 'https://www.googleapis.com');
+    const id = u.pathname.split('/').at(-1);
+    if (init?.method === 'POST') {
+      insertions++;
+      const event = JSON.parse(init.body);
+      assert.equal(event.visibility, 'private');
+      assert.equal(event.summary, 'Reserved');
+      assert.equal(event.reminders.overrides[0].method, 'email');
+      assert.match(event.description, /https:\/\/example.invalid\/pt\/login\?next=/);
+      const serialized = JSON.stringify(event);
+      assert.ok(!serialized.includes(appointment.id) && !serialized.includes('11000000000') && !serialized.includes('Synthetic Service'));
+      events.set(event.id, { ...event, status: 'confirmed' });
+      // Simulate an accepted provider write whose response was lost.
+      throw new Error('synthetic timeout after provider accepted event');
+    }
+    if (id === 'events') return Response.json({ items: [] });
+    return events.has(id) ? Response.json(events.get(id)) : new Response(null, { status: 404 });
+  };
+  const confirm = (body) => actionResult(() => requestLoader(token, { Fetch: mock, Env: calendarEnv })('actions/admin.ts').adminConfirmAppointmentAction(body));
+  assert.equal(err(await confirm(form(randomUUID()))), 'contactInvalid');
+  assert.equal(err(await confirm(form(appointment.id, '+5511111111111'))), 'contactInvalid');
+  assert.equal(fetches, 0);
+  assert.equal(err(await confirm(form())), 'confirmationCalendar');
+  const pending = await db.appointment.findUniqueOrThrow({ where: { id: appointment.id } });
+  assert.equal(pending.status, 'PENDING');
+  assert.ok(pending.calendarEventId);
+  assert.equal(insertions, 1);
+  assert.equal((await confirm(form())).query.confirmed, '1');
+  const final = await db.appointment.findUniqueOrThrow({ where: { id: appointment.id } });
+  assert.equal(final.status, 'CONFIRMED');
+  assert.equal(final.calendarEventId, pending.calendarEventId);
+  assert.equal(insertions, 1);
+  assert.equal(await db.auditLog.count({ where: { entityId: appointment.id, action: 'appointment.confirmed.whatsapp' } }), 1);
 });

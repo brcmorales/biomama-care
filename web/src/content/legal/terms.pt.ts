@@ -11,10 +11,12 @@ Oferecemos consultoria não médica de amamentação e apoio relacionado, presen
 A consultoria não substitui a avaliação ou tratamento pelo médico, enfermeira obstetra, enfermeira de saúde pública ou outro profissional de saúde. Caso você ou seu bebê esteja passando mal, procure atendimento médico adequado. Em caso de emergência na Irlanda, ligue 112 ou 999.
 
 ## 3. Contas e agendamentos
-- As contas são para pais ou responsáveis adultos. Para agendar online, cadastre-se e confirme seu e-mail.
-- Forneça informações corretas e mantenha sua senha em sigilo.
-- Escolha o serviço, data e horário de Dublin antes de confirmar. Leia e aceite estes termos e faça as escolhas separadas aplicáveis sobre tratamento de dados.
-- O agendamento é registrado quando o site o confirma. [PENDENTE: CONFIRMAR O MOMENTO DE FORMAÇÃO DO CONTRATO E O PROCESSO DE CONFIRMAÇÃO EM MEIO DURADOURO.]
+- As contas são para pais ou responsáveis adultos. A proposta de cadastro de novas clientes utiliza nome de usuário ou apelido e senha, sem nome legal completo, telefone ou e-mail; contas antigas baseadas em e-mail conservam seu processo habitual de login e confirmação.
+- Mantenha sua senha e código de recuperação de uso único em sigilo. Guarde o código de recuperação de forma segura quando for exibido. Após utilizá-lo, guarde o novo código. Caso perca a senha e o código de recuperação, talvez não seja possível recuperar a conta pelo procedimento automatizado.
+- Escolha o serviço, data e horário de Dublin e informe seu número de telefone de contato, incluindo código do país, ao solicitar o agendamento, não no cadastro. Leia e aceite estes termos e faça as escolhas separadas aplicáveis sobre tratamento de dados. [PENDENTE: APROVAR A NECESSIDADE DE EXIGIR O NÚMERO DE CONTATO E A ALTERNATIVA SE A CLIENTE NÃO PUDER INFORMÁ-LO.]
+- O sistema proposto registra inicialmente uma solicitação de atendimento como pendente. O agendamento somente é confirmado no sistema após a equipe autorizada verificar o contato e associá-lo à solicitação. [PENDENTE: CONFIRMAR O MOMENTO DE FORMAÇÃO DO CONTRATO, PRAZO E REGRAS DAS SOLICITAÇÕES PENDENTES, OBRIGAÇÃO DE PAGAMENTO, VENCIMENTO/LIBERAÇÃO DE HORÁRIOS NÃO CONFIRMADOS, NOTIFICAÇÃO DE SITUAÇÃO À CLIENTE E CONFIRMAÇÃO EM MEIO DURADOURO.]
+- Depois de solicitar o atendimento, você pode escolher abrir o WhatsApp e conferir e enviar por conta própria à Biomama Care um rascunho com a referência do agendamento e o telefone que você informou. Abrir o link externo transmite esses valores ao WhatsApp. Abrir o link não envia a mensagem e não confirma, cancela ou altera, por si só, um agendamento. Não envie informações de saúde nem fotografias por esse canal. Uma pessoa autorizada da equipe poderá utilizar seu contato verificado no agendamento para enviar manualmente uma mensagem neutra no dia do atendimento, quando devidamente autorizado. [PENDENTE: CONFIRMAR COMO VERIFICAR O CONTATO, COMO AUTORIZAR LEMBRETES, COMO REMOVER O CONTATO E A ALTERNATIVA SEM WHATSAPP.]
+- [PENDENTE: ENTREGAR A CONFIRMAÇÃO COMPLETA E OS TERMOS APLICÁVEIS EM MEIO DURADOURO, NO PRAZO EXIGIDO, SEM EXIGIR UMA CONTA EM APLICATIVO DE MENSAGENS DE TERCEIROS NEM E-MAIL DA CLIENTE; OFERECER ALTERNATIVA ACESSÍVEL SE A CLIENTE NÃO PUDER UTILIZAR WHATSAPP.]
 - O site permite até três agendamentos futuros por conta.
 
 ## 4. Valores e pagamento

@@ -11,10 +11,12 @@ We offer non-medical breastfeeding counselling and related support, in person in
 Counselling does not replace assessment or treatment by your GP, midwife, public health nurse or other healthcare professional. If you or your baby are unwell, seek appropriate medical care. In an emergency in Ireland, call 112 or 999.
 
 ## 3. Accounts and bookings
-- Accounts are for adult parents or carers. To book online, register and verify your email.
-- Provide accurate information and keep your password private.
-- Select the service and a date and time in Dublin time before confirming. Read and accept these terms and any separate applicable data-processing choices.
-- A booking is recorded when the website confirms it. [PENDING: CONFIRM THE CONTRACT FORMATION POINT AND DURABLE BOOKING CONFIRMATION PROCESS.]
+- Accounts are for adult parents or carers. The proposed new client registration uses a username or alias and a password, not a full legal name, telephone number or email address; existing email-based accounts keep their established sign-in and verification process.
+- Keep your password and one-time recovery code private. Save the recovery code securely when it is shown. After using it, save the replacement code. If you lose access to both your password and recovery code, account recovery may not be possible through the automated process.
+- Select the service and a date and time in Dublin time and enter the contact telephone number, including country code, when requesting an appointment, not at registration. Read and accept these terms and any separate applicable data-processing choices. [PENDING: APPROVE THE NECESSITY OF REQUIRING THE CONTACT NUMBER AND THE ALTERNATIVE IF A CLIENT CANNOT PROVIDE IT.]
+- The proposed system records an appointment request initially as pending. The appointment is confirmed in the system only after authorised staff verify the contact and match it to the request. [PENDING: CONFIRM THE CONTRACT FORMATION POINT, PERIOD AND RULES FOR PENDING REQUESTS, PAYMENT OBLIGATION, EXPIRY/RELEASE OF UNCONFIRMED TIMES, CLIENT STATUS NOTIFICATION AND DURABLE BOOKING CONFIRMATION.]
+- After requesting the appointment, you may choose to open WhatsApp and review and send a draft message containing the booking reference and telephone number you provided to Biomama Care yourself. Opening the external link shares those values with WhatsApp. Opening the link does not send a message, and does not by itself confirm, cancel or change an appointment. Do not send health information or photographs through this channel. An authorised staff member may use the verified appointment contact to manually send a neutral day-of-appointment message if appropriately authorised. [PENDING: CONFIRM HOW CONTACT IS VERIFIED, HOW REMINDERS ARE AUTHORISED, HOW THE CONTACT IS REMOVED AND THE NON-WHATSAPP ALTERNATIVE.]
+- [PENDING: PROVIDE THE COMPLETE CONFIRMATION AND APPLICABLE TERMS ON A DURABLE MEDIUM, AT THE REQUIRED TIME, WITHOUT REQUIRING A THIRD-PARTY MESSAGING ACCOUNT OR A CLIENT EMAIL ADDRESS; PROVIDE AN ACCESSIBLE ALTERNATIVE IF THE CLIENT CANNOT USE WHATSAPP.]
 - The website permits up to three upcoming bookings per account.
 
 ## 4. Prices and payment

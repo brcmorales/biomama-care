@@ -12,6 +12,10 @@ const THROTTLE_MS = 60_000;
 export async function issueAuthToken(userId: string, type: AuthTokenType, ttlMs: number): Promise<string | null> {
   return db.$transaction(async (tx) => {
     if (!await lockAuthUser(tx, userId)) return null;
+    // Mailbox tokens are reserved for existing email accounts; alias accounts
+    // never receive or redeem email verification/reset tokens.
+    const owner = await tx.user.findUnique({ where: { id: userId }, select: { email: true } });
+    if (!owner?.email) return null;
     const now = new Date();
     const recent = await tx.authToken.findFirst({ where: { userId, type, createdAt: { gt: new Date(now.getTime() - THROTTLE_MS) } } });
     if (recent) return null;
@@ -27,7 +31,7 @@ export async function issueAuthToken(userId: string, type: AuthTokenType, ttlMs:
 export async function authTokenLooksUsable(token: string, type: AuthTokenType): Promise<boolean> {
   if (!AUTH_TOKEN_PATTERN.test(token)) return false;
   return Boolean(await db.authToken.findFirst({
-    where: { tokenHash: hashToken(token), type, usedAt: null, expiresAt: { gt: new Date() }, user: { deletedAt: null } },
+    where: { tokenHash: hashToken(token), type, usedAt: null, expiresAt: { gt: new Date() }, user: { email: { not: null }, deletedAt: null } },
     select: { id: true },
   }));
 }
@@ -41,7 +45,7 @@ export async function consumeAuthToken(tx: Prisma.TransactionClient, token: stri
   if (!row || (expectedUserId && row.userId !== expectedUserId) || !await lockAuthUser(tx, row.userId)) return null;
   const now = new Date();
   const { count } = await tx.authToken.updateMany({
-    where: { tokenHash, type, usedAt: null, expiresAt: { gt: now } }, data: { usedAt: now },
+    where: { tokenHash, type, usedAt: null, expiresAt: { gt: now }, user: { email: { not: null } } }, data: { usedAt: now },
   });
   return count === 1 ? row.userId : null;
 }

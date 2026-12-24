@@ -62,7 +62,7 @@ export async function collectBusyRanges(
 
 // Data minimisation: no personal name, contact, service title, appointment or
 // account ID, notes, or health data is passed into or included in the event.
-export function calendarEventPayload(input: { eventId: string; start: Date; end: Date }, timezone: string) {
+export function calendarEventPayload(input: { eventId: string; start: Date; end: Date }, timezone: string, reminder?: { minutes: number; adminUrl: string }) {
   return {
     id: input.eventId,
     summary: 'Reserved',
@@ -70,5 +70,9 @@ export function calendarEventPayload(input: { eventId: string; start: Date; end:
     transparency: 'opaque',
     start: { dateTime: input.start.toISOString(), timeZone: timezone },
     end: { dateTime: input.end.toISOString(), timeZone: timezone },
+    ...(reminder ? {
+      description: 'Open the private appointment dashboard (sign-in required): ' + reminder.adminUrl,
+      reminders: { useDefault: false, overrides: [{ method: 'email', minutes: reminder.minutes }] },
+    } : {}),
   };
 }

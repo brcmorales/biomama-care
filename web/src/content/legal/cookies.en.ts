@@ -11,7 +11,7 @@ Cookies are small pieces of information stored on your device. Under Irish ePriv
 
 The language is selected through the English or Portuguese page address. The current application does not set a language-preference cookie. A NEXT_LOCALE cookie from an older version may remain on your device until it expires or you delete it; it is no longer read or updated by the application.
 
-The current website code does not load analytics, advertising tags, embedded social feeds or marketing pixels. Fonts are served by the website itself. External links, including Instagram and WhatsApp, take you to other providers; their own tracking and privacy rules apply when you follow a link.
+The current website code does not load analytics, advertising tags, embedded social feeds or marketing pixels. Fonts are served by the website itself. External links, including Instagram and the optional post-booking WhatsApp link, take you to other providers; their own tracking and privacy rules apply when you follow a link. Opening WhatsApp does not automatically send a message. The external post-booking WhatsApp link includes a draft with the booking reference and contact number; opening the link discloses them to WhatsApp. It must not include health information or load a WhatsApp tracking SDK. [PENDING: VERIFY LINK CONTENT AND THIRD-PARTY REQUESTS IN THE DEPLOYED BOOKING AND ADMINISTRATOR PAGES.]
 
 When only necessary exempt cookies are used, no opt-in banner is required. We will verify the actual deployed website, hosting configuration and any third-party tools before making that determination. [PENDING: CONFIRM THE PRODUCTION COOKIE AND TRACKING INVENTORY, INCLUDING HOSTING OR PLATFORM-ADDED TECHNOLOGIES.]
 

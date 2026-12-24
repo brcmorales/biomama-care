@@ -2,6 +2,7 @@ import 'server-only';
 import { db } from './db';
 import { getDummyHash, verifyPassword } from './password';
 import { lockAuthUser } from './auth-user-lock';
+import { identifierSchema, identifierWhere } from './account-identity';
 import { issueSessionToken } from './session';
 import { adminMfaRequired, checkAdminMfa } from './admin-mfa';
 
@@ -10,7 +11,7 @@ const LOCK_MINUTES = 15;
 
 type LoginOptions = { channel: 'browser' | 'api'; mfaCode?: string };
 const userSelect = {
-  id: true, email: true, fullName: true, role: true, language: true,
+  id: true, email: true, username: true, fullName: true, role: true, language: true,
   emailVerifiedAt: true, passwordHash: true, failedLogins: true, lockedUntil: true,
   deletedAt: true,
   mfaEnabled: true, mfaSecretEncrypted: true, mfaLastCounter: true,
@@ -19,8 +20,10 @@ const userSelect = {
 // Verify the password outside the lock (Argon2 is expensive), then re-read under
 // a row lock. TOTP replay prevention, failed-attempt tracking and session creation
 // happen in the SAME transaction. Reset/rotation uses the identical user row lock.
-export async function checkCredentials(email: string, password: string, options: LoginOptions) {
-  const user = await db.user.findUnique({ where: { email }, select: userSelect });
+export async function checkCredentials(identifier: string, password: string, options: LoginOptions) {
+  const parsed = identifierSchema.safeParse(identifier);
+  if (!parsed.success) return null;
+  const user = await db.user.findUnique({ where: identifierWhere(parsed.data), select: userSelect });
   const locked = !!user?.lockedUntil && user.lockedUntil > new Date();
 
   if (!user || user.deletedAt || locked) {
@@ -63,7 +66,7 @@ export async function checkCredentials(email: string, password: string, options:
     const session = await issueSessionToken(tx, current.id, current.role, counter !== null ? now : null);
     // Construct a strict allowlist; never spread MFA secrets/counter into a response.
     const publicUser = {
-      id: current.id, email: current.email, fullName: current.fullName,
+      id: current.id, email: current.email, username: current.username, fullName: current.fullName,
       role: current.role, language: current.language, emailVerifiedAt: current.emailVerifiedAt,
     };
     return { user: publicUser, ...session };

@@ -2,7 +2,7 @@ import 'server-only';
 import type { Prisma } from '@prisma/client';
 import { db } from './db';
 import { getBusyRanges } from './google-calendar';
-import { dublinToUtc, dublinToday, dublinScheduledTime } from './time';
+import { dublinToUtc, dublinToday, dublinScheduledTime, morningReminderMinutes } from './time';
 
 export const ACTIVE_STATUSES: ('PENDING' | 'CONFIRMED')[] = ['PENDING', 'CONFIRMED'];
 export const STEP_MIN = 30; // a new slot starts every 30 minutes
@@ -78,6 +78,8 @@ export async function getAvailableSlots(
         // Do not offer a gap, repeated hour, or a session spanning a DST jump.
         if (!start || !end || end.getTime() - start.getTime() !== durationMin * 60_000) continue;
         if (start < earliest || seen.has(start.getTime())) continue;
+        // A verified morning-alert workflow cannot schedule a reminder in the past.
+        if (process.env.GOOGLE_CALENDAR_MORNING_REMINDERS === 'true' && morningReminderMinutes(start, now) === null) continue;
         if (unavailable.some((r) => overlaps(start, end, r))) continue;
         seen.add(start.getTime());
         slots.push(start);

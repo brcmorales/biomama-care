@@ -25,9 +25,10 @@ export async function apiUser(request: Request) {
   }
 }
 
-export const publicUser = (u: { id: string; email: string; fullName: string; role: string; language: string; emailVerifiedAt: Date | null }) => ({
+export const publicUser = (u: { id: string; email: string | null; username: string | null; fullName: string; role: string; language: string; emailVerifiedAt: Date | null }) => ({
   id: u.id,
   email: u.email,
+  username: u.username,
   fullName: u.fullName,
   role: u.role,
   language: u.language,

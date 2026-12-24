@@ -2,7 +2,7 @@ import Image from 'next/image';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { instagramUrl } from '@/config/social';
-import { legalLaunchReady } from '@/lib/legal';
+import { bookingLaunchReady } from '@/lib/booking-consent';
 
 type Item = { name?: string; sub?: string; text?: string; title?: string; h?: string; p?: string };
 
@@ -11,7 +11,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   setRequestLocale(locale);
   const t = await getTranslations('home');
   const ti = await getTranslations('instagram');
-  const onlineOpen = legalLaunchReady();
+  const onlineOpen = bookingLaunchReady();
   const list = (key: string) => t.raw(key) as Item[];
   const badges = t.raw('about.badges') as string[];
 
@@ -25,7 +25,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             <h1>{t('h1a')} <br />{t('h1b')}</h1>
             <p className="lead">{t('heroP')}</p>
             <div className="hero-actions">
-              {onlineOpen ? <Link className="btn" href="/booking">{t('cta1')}</Link> : <a className="btn" href={instagramUrl} target="_blank" rel="noopener noreferrer">{ti('button')}</a>}
+              <Link className="btn" href="/booking">{t('cta1')}</Link>
               <Link className="btn ghost" href="/services">{t('cta2')}</Link>
             </div>
             <p className="note">{t(onlineOpen ? 'heroNote' : 'bookingPaused')}</p>

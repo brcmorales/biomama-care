@@ -28,7 +28,7 @@ export async function issueSessionToken(tx: Prisma.TransactionClient, userId: st
   return { token, expiresAt };
 }
 
-const sessionUserSelect = { id: true, email: true, fullName: true, role: true, language: true, emailVerifiedAt: true, deletedAt: true, mfaEnabled: true, mfaSecretEncrypted: true } as const;
+const sessionUserSelect = { id: true, email: true, username: true, fullName: true, role: true, language: true, emailVerifiedAt: true, deletedAt: true, mfaEnabled: true, mfaSecretEncrypted: true } as const;
 
 export async function userFromToken(token: string) {
   if (!TOKEN_PATTERN.test(token)) return null;

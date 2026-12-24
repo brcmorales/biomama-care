@@ -1,15 +1,18 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { formatPrice, listServices } from '@/lib/services';
-import { legalLaunchReady } from '@/lib/legal';
+import { bookingLaunchReady } from '@/lib/booking-consent';
 
 export default async function ServicesPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations('services');
-  const services = await listServices({ onlyActive: true });
   const pt = locale === 'pt';
-  const onlineOpen = legalLaunchReady();
+  const onlineOpen = bookingLaunchReady();
+  // A pre-launch public service catalogue does not require a database connection.
+  // Show only the existing translated service descriptions; no unapproved prices.
+  const services = onlineOpen ? await listServices({ onlyActive: true }) : [];
+  const catalogue = onlineOpen ? [] : Object.entries(t.raw('items') as Record<string, { name: string; desc: string }>);
 
   return (
     <section className="section">
@@ -17,8 +20,15 @@ export default async function ServicesPage({ params }: { params: Promise<{ local
         <p className="eyebrow">{t('eyebrow')}</p>
         <h1>{t('title')}</h1>
         <p className="lead">{t('subtitle')}</p>
-        {!onlineOpen && <p className="note">{t('bookingPaused')}</p>}
+        {!onlineOpen && <><p className="note">{t('bookingPaused')}</p><Link className="btn ghost small" href="/booking">{t('bookingInfo')}</Link></>}
         <div className="grid cols-3" style={{ marginTop: '2rem' }}>
+          {catalogue.map(([slug, item]) => (
+            <article className="card svc" key={slug}>
+              <h2 style={{ fontSize: '1.4rem' }}>{item.name}</h2>
+              <p>{item.desc}</p>
+              <p className="note">{t('bookingPaused')}</p>
+            </article>
+          ))}
           {services.map((s) => (
             <article className="card svc" key={s.id}>
               <ul className="meta">

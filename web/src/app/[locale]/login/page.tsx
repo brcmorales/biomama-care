@@ -1,7 +1,8 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { loginAction } from '@/actions/auth';
 import AuthForm from '@/components/AuthForm';
-import { Link } from '@/i18n/navigation';
+import { Link, redirect } from '@/i18n/navigation';
+import { getSessionUser } from '@/lib/session';
 import { emailConfigured } from '@/lib/email';
 
 export default async function LoginPage({
@@ -15,6 +16,10 @@ export default async function LoginPage({
   const { next, registered, reset, verified } = await searchParams;
   setRequestLocale(locale);
   const t = await getTranslations('auth');
+  if (next === '/admin/appointments?f=today') {
+    const viewer = await getSessionUser();
+    if (viewer?.role === 'ADMIN') redirect({ href: { pathname: '/admin/appointments', query: { f: 'today' } }, locale });
+  }
 
   return (
     <section className="section">
@@ -24,7 +29,7 @@ export default async function LoginPage({
         {registered && <p className="okmsg" role="status">{emailConfigured() ? t('registeredEmail') : t('registered')}</p>}
         {reset && <p className="okmsg" role="status">{t('resetDone')}</p>}
         {verified && <p className="okmsg" role="status">{t('verifiedDone')}</p>}
-        <AuthForm mode="login" action={loginAction} next={next === '/booking' || next === '/admin' ? next : undefined} />
+        <AuthForm mode="login" action={loginAction} next={next === '/booking' || next === '/admin' || next === '/admin/appointments?f=today' ? next : undefined} />
         <p style={{ marginTop: '1rem' }}><Link href="/forgot-password">{t('forgotLink')}</Link></p>
         <p style={{ marginTop: '1rem' }}>
           {t('noAccount')} <Link href="/register">{t('submitRegister')}</Link>
