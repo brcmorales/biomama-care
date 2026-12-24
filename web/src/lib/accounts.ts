@@ -10,7 +10,7 @@ import { createRecoveryCode, hashRecoveryCode } from './recovery-code';
 export type RegisterInput = { username: string; password: string; language: string };
 
 export function registrationAvailable(): boolean {
-  return process.env.NODE_ENV !== 'production' || (process.env.BOOKING_PUBLIC_ENABLED === 'true' && authRateLimitConfigured() && legalLaunchReady());
+  return process.env.NODE_ENV !== 'production' || (process.env.ACCOUNT_PUBLIC_ENABLED === 'true' && authRateLimitConfigured() && legalLaunchReady());
 }
 
 // New client sign-ups intentionally collect neither a mailbox nor legal name/telephone.

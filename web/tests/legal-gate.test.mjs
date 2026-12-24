@@ -91,3 +91,16 @@ test('ordinary Markdown links are not confused with placeholders', () => {
   assert.equal(hasLegalPlaceholder('Read [privacy](/privacy) [PENDING: disclosure]'), true);
   assert.equal(hasLegalPlaceholder(fillLegal('{{nonexistent}}')), true);
 });
+
+test('account registration switch is independent of the public booking switch and still requires approval and abuse limits', () => {
+  const compiled = compile('../src/lib/accounts.ts');
+  const registration = (switches, reviewed = true, limits = true) => load(compiled, {
+    'server-only': {}, '@prisma/client': {}, './db': {}, './password': {},
+    './auth-rate-limit': { authRateLimitConfigured: () => limits },
+    './legal': { legalLaunchReady: () => reviewed }, './account-identity': {}, './recovery-code': {},
+  }, { NODE_ENV: 'production', ...switches }).registrationAvailable();
+  assert.equal(registration({ACCOUNT_PUBLIC_ENABLED: 'true', BOOKING_PUBLIC_ENABLED: 'false'}), true);
+  assert.equal(registration({ACCOUNT_PUBLIC_ENABLED: 'false', BOOKING_PUBLIC_ENABLED: 'true'}), false);
+  assert.equal(registration({ACCOUNT_PUBLIC_ENABLED: 'true'}, false), false);
+  assert.equal(registration({ACCOUNT_PUBLIC_ENABLED: 'true'}, true, false), false);
+});

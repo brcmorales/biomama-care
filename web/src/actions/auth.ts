@@ -8,7 +8,7 @@ import { redirect } from '@/i18n/navigation';
 import { registerClient, registrationAvailable } from '@/lib/accounts';
 import { checkCredentials } from '@/lib/credentials';
 import { createSession, destroySession } from '@/lib/session';
-import { identifierSchema, usernameSchema } from '@/lib/account-identity';
+import { emailSchema, usernameSchema } from '@/lib/account-identity';
 
 export type FormState = { error?: 'validation' | 'invalid' | 'chooseAlias' | 'consent' | 'unavailable'; recoveryCode?: string; username?: string };
 
@@ -23,7 +23,7 @@ const registerSchema = z.object({
 });
 
 const loginSchema = z.object({
-  identifier: identifierSchema,
+  identifier: usernameSchema,
   password: z.string().min(1).max(128),
   mfaCode: z.string().regex(/^\d{6}$/).optional(),
 });
@@ -49,8 +49,19 @@ export async function registerAction(_prev: FormState, formData: FormData): Prom
 }
 
 export async function loginAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  return performLogin(formData, false);
+}
+
+// Separate, explicit transition path for existing email accounts and administrators.
+// The primary public login action never accepts an email, even if submitted manually.
+export async function legacyLoginAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  return performLogin(formData, true);
+}
+
+async function performLogin(formData: FormData, legacy: boolean): Promise<FormState> {
   const locale = await getLocale();
-  const parsed = loginSchema.safeParse({ identifier: formData.get('identifier') ?? formData.get('email'), password: formData.get('password'), mfaCode: formData.get('mfaCode') || undefined });
+  const schema = legacy ? loginSchema.extend({ identifier: emailSchema }) : loginSchema;
+  const parsed = schema.safeParse({ identifier: formData.get('identifier'), password: formData.get('password'), mfaCode: formData.get('mfaCode') || undefined });
   if (!parsed.success) return { error: 'invalid' };
 
   // Same generic message for unknown e-mail, wrong password and locked account.

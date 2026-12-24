@@ -7,7 +7,7 @@ import type { FormState } from '@/actions/auth';
 import RecoveryCodeNotice from './RecoveryCodeNotice';
 
 type Props = {
-  mode: 'login' | 'register';
+  mode: 'login' | 'legacy' | 'register';
   action: (state: FormState, formData: FormData) => Promise<FormState>;
   next?: string;
 };
@@ -16,6 +16,7 @@ export default function AuthForm({ mode, action, next }: Props) {
   const t = useTranslations('auth');
   const [state, formAction, pending] = useActionState<FormState, FormData>(action, {});
   const isRegister = mode === 'register';
+  const isLegacy = mode === 'legacy';
   if (isRegister && state.recoveryCode) return <RecoveryCodeNotice code={state.recoveryCode} username={state.username} />;
 
   return (
@@ -23,9 +24,10 @@ export default function AuthForm({ mode, action, next }: Props) {
       {state.error && <p className="error" role="alert">{t(`errors.${state.error}`)}</p>}
       {next && <input type="hidden" name="next" value={next} />}
       <div className="field">
-        <label htmlFor="identifier">{t(isRegister ? 'username' : 'loginIdentifier')}</label>
-        <input id="identifier" name={isRegister ? 'username' : 'identifier'} type="text" autoComplete="username"
-          autoCapitalize="none" spellCheck={false} required minLength={isRegister ? 3 : 1} maxLength={isRegister ? 32 : 254} />
+        <label htmlFor="identifier">{t(isLegacy ? 'legacyEmail' : 'username')}</label>
+        <input id="identifier" name={isRegister ? 'username' : 'identifier'} type={isLegacy ? 'email' : 'text'} autoComplete="username"
+          autoCapitalize="none" spellCheck={false} required minLength={isLegacy ? 1 : 3} maxLength={isLegacy ? 254 : 32}
+          pattern={isLegacy ? undefined : '[A-Za-z0-9][A-Za-z0-9_.\\-]{2,31}'} />
         {isRegister && <p className="hint">{t('usernameHint')}</p>}
       </div>
       <div className="field">
@@ -41,7 +43,7 @@ export default function AuthForm({ mode, action, next }: Props) {
         />
         {isRegister && <p className="hint">{t('passwordHint')}</p>}
       </div>
-      {!isRegister && (
+      {isLegacy && (
         <div className="field">
           <label htmlFor="mfaCode">{t('mfaCode')}</label>
           <input id="mfaCode" name="mfaCode" type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} />

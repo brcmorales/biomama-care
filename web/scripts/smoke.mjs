@@ -47,6 +47,17 @@ try {
   }
   assert.notEqual(nonces[0], nonces[1]);
   for (const locale of ['en', 'pt']) {
+    const login = await get(`/${locale}/login`);
+    assert.equal(login.status, 200);
+    const loginHtml = await login.text();
+    assert.ok(loginHtml.includes('name="identifier"'));
+    assert.ok(loginHtml.includes('maxLength="32"') || loginHtml.includes('maxlength="32"'));
+    assert.ok(!loginHtml.includes('type="email"') && !loginHtml.includes('name="mfaCode"'), 'Default client login is username/password only');
+    assert.match(loginHtml, /legacy=1/);
+    const legacy = await get(`/${locale}/login?legacy=1`);
+    assert.equal(legacy.status, 200);
+    const legacyHtml = await legacy.text();
+    assert.ok(legacyHtml.includes('type="email"') && legacyHtml.includes('name="mfaCode"'), 'Preserve separate transition login and admin MFA');
     const rp = await get(`/${locale}/register`);
     assert.equal(rp.status, 200);
     const registrationHtml = await rp.text();
