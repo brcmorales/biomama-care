@@ -4,6 +4,7 @@ import { logoutAction } from '@/actions/auth';
 import { Link } from '@/i18n/navigation';
 import { getSessionUser } from '@/lib/session';
 import LocaleSwitcher from './LocaleSwitcher';
+import { bookingLaunchReady } from '@/lib/booking-consent';
 
 export default async function Header() {
   const t = await getTranslations('nav');
@@ -21,7 +22,7 @@ export default async function Header() {
           <Link href="/#about">{t('about')}</Link>
           <Link href="/services">{t('services')}</Link>
           {user?.role === 'ADMIN' && <Link href="/admin">{t('admin')}</Link>}
-          <Link href="/booking" className="btn small">{t('book')}</Link>
+          <Link href="/booking" className="btn small">{t(bookingLaunchReady() ? 'book' : 'bookSoon')}</Link>
           {user ? (
             <form action={logoutAction}>
               <button type="submit" className="linkbtn">{t('logout')}</button>

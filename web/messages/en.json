@@ -15,7 +15,8 @@
     "language": "Language",
     "mainMenu": "Main",
     "admin": "Admin",
-    "skip": "Skip to content"
+    "skip": "Skip to content",
+    "bookSoon": "Booking soon"
   },
   "home": {
     "eyebrow": "Breastfeeding Counsellor · Dublin",
@@ -24,7 +25,7 @@
     "heroP": "Evidence-based, compassionate breastfeeding support — from pregnancy through the whole postpartum journey, in person in Dublin.",
     "cta1": "Book a consultation",
     "cta2": "View services & prices",
-    "heroNote": "Booking requires registration when online booking is available.",
+    "heroNote": "Create an account with an alias and password to request an appointment.",
     "imageAlt": "Watercolour illustration of a mother holding her baby surrounded by hibiscus flowers",
     "hib": {
       "eyebrow": "The hibiscus",
@@ -135,26 +136,29 @@
     },
     "steps": {
       "title": "Booking in four calm steps",
+      "soonTitle": "How online booking will work",
       "items": [
         {
           "h": "Create your account",
-          "p": "Secure sign-up with your email."
+          "p": "Choose an alias and password, with no email address required."
         },
         {
-          "h": "Choose a service",
-          "p": "Pick the support you need."
+          "h": "Choose your appointment",
+          "p": "Select a service and time, then provide a WhatsApp number with its country code."
         },
         {
-          "h": "Pick a time",
-          "p": "Live slots from Dayse’s diary."
+          "h": "Send your request",
+          "p": "Open the prepared WhatsApp message with your booking reference."
         },
         {
-          "h": "You’re booked",
-          "p": "Confirmation by email and app."
+          "h": "Wait for confirmation",
+          "p": "Dayse will review your request and confirm the appointment."
         }
       ]
     },
-    "bookingPaused": "Online booking is not yet open. Contact us for general information; please do not send health details through social media."
+    "bookingPaused": "We are preparing online bookings. Follow us for updates; please do not send health information via social media.",
+    "ctaSoon": "Online bookings coming soon",
+    "servicesSoon": "Discover our services"
   },
   "services": {
     "eyebrow": "Services & prices",

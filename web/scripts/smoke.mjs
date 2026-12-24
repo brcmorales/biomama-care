@@ -28,6 +28,13 @@ try {
     assert.ok(html.includes(`lang="${language}"`));
     assert.ok(html.includes('https://www.instagram.com/biomama_care/'));
     assert.ok(!html.includes('instagram.com/embed'));
+    // Pre-launch advertising and the institutional homepage describe the same
+    // pending WhatsApp workflow, never the retired email signup/confirmation.
+    assert.ok(html.includes(language === 'pt-BR' ? 'Agendamentos em breve' : 'Online bookings coming soon'));
+    assert.ok(html.includes(language === 'pt-BR' ? 'Como funcionará o agendamento' : 'How online booking will work'));
+    assert.ok(html.includes('WhatsApp'));
+    assert.ok(!html.includes('Cadastro seguro com seu e-mail.') && !html.includes('Secure sign-up with your email.'));
+    assert.ok(!html.includes('Confirmação por e-mail e no app.') && !html.includes('Confirmation by email and app.'));
     const nonce = /'nonce-([^']+)'/.exec(res.headers.get('content-security-policy') ?? '')?.[1];
     assert.ok(nonce, 'CSP nonce present');
     nonces.push(nonce);

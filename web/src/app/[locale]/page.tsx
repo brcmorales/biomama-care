@@ -25,8 +25,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             <h1>{t('h1a')} <br />{t('h1b')}</h1>
             <p className="lead">{t('heroP')}</p>
             <div className="hero-actions">
-              <Link className="btn" href="/booking">{t('cta1')}</Link>
-              <Link className="btn ghost" href="/services">{t('cta2')}</Link>
+              <Link className="btn" href="/booking">{t(onlineOpen ? 'cta1' : 'ctaSoon')}</Link>
+              <Link className="btn ghost" href="/services">{t(onlineOpen ? 'cta2' : 'servicesSoon')}</Link>
             </div>
             <p className="note">{t(onlineOpen ? 'heroNote' : 'bookingPaused')}</p>
           </div>
@@ -115,13 +115,13 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
       <section className="section tint">
         <div className="wrap">
-          <h2>{t('steps.title')}</h2>
+          <h2>{t(onlineOpen ? 'steps.title' : 'steps.soonTitle')}</h2>
           <ol className="steps">
             {list('steps.items').map((it) => (
               <li key={it.h}><strong>{it.h}</strong>{it.p}</li>
             ))}
           </ol>
-          {onlineOpen ? <Link className="btn" href="/register">{t('cta1')}</Link> : <p className="note">{t('bookingPaused')}</p>}
+          {onlineOpen ? <Link className="btn" href="/register">{t('cta1')}</Link> : <Link className="btn" href="/booking">{t('ctaSoon')}</Link>}
         </div>
       </section>
     </>

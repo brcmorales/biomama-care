@@ -15,7 +15,8 @@
     "language": "Idioma",
     "mainMenu": "Principal",
     "admin": "Admin",
-    "skip": "Pular para o conteúdo"
+    "skip": "Pular para o conteúdo",
+    "bookSoon": "Agenda em breve"
   },
   "home": {
     "eyebrow": "Consultora de Amamentação · Dublin",
@@ -24,7 +25,7 @@
     "heroP": "Apoio à amamentação com acolhimento e evidências científicas — do pré-parto a todo o puerpério, com atendimento presencial em Dublin.",
     "cta1": "Agende sua consulta",
     "cta2": "Ver serviços e valores",
-    "heroNote": "O agendamento exige cadastro quando estiver disponível online.",
+    "heroNote": "Crie sua conta com apelido e senha para solicitar um atendimento.",
     "imageAlt": "Ilustração em aquarela de uma mãe com seu bebê cercada por flores de hibisco",
     "hib": {
       "eyebrow": "O hibisco",
@@ -135,26 +136,29 @@
     },
     "steps": {
       "title": "Agende em quatro passos tranquilos",
+      "soonTitle": "Como funcionará o agendamento",
       "items": [
         {
           "h": "Crie sua conta",
-          "p": "Cadastro seguro com seu e-mail."
+          "p": "Escolha um apelido e uma senha, sem precisar informar e-mail."
         },
         {
-          "h": "Escolha o serviço",
-          "p": "Selecione o apoio de que precisa."
+          "h": "Escolha o atendimento",
+          "p": "Selecione o serviço, o horário e informe um número de WhatsApp com o código do país."
         },
         {
-          "h": "Escolha o horário",
-          "p": "Horários em tempo real da agenda da Dayse."
+          "h": "Envie a solicitação",
+          "p": "Abra a mensagem pronta no WhatsApp com a referência do atendimento."
         },
         {
-          "h": "Pronto!",
-          "p": "Confirmação por e-mail e no app."
+          "h": "Aguarde a confirmação",
+          "p": "A Dayse verificará a solicitação e confirmará o horário."
         }
       ]
     },
-    "bookingPaused": "O agendamento online ainda não está disponível. Fale conosco para informações gerais; não envie dados de saúde pelas redes sociais."
+    "bookingPaused": "Estamos preparando os agendamentos online. Acompanhe as novidades; não envie dados de saúde pelas redes sociais.",
+    "ctaSoon": "Agendamentos em breve",
+    "servicesSoon": "Conheça os serviços"
   },
   "services": {
     "eyebrow": "Serviços e valores",
