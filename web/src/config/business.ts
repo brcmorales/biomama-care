@@ -1,10 +1,13 @@
-// Business details used in the legal pages. Fill the `null` values once the owner confirms them;
-// until then the pages show a highlighted [PLACEHOLDER] and a "draft" banner.
-export const business: Record<'legalName' | 'address' | 'privacyEmail' | 'contactEmail' | 'phone' | 'lastUpdated', string | null> = {
-  legalName: 'Biomama Care by Dayse Morales', // full legal / trading name
-  address: null, // business address, Dublin
-  privacyEmail: 'biomamacare@gmail.com', // where people send data-protection requests
-  contactEmail: 'biomamacare@gmail.com',
-  phone: null,
-  lastUpdated: '16 December 2026', // e.g. "15 December 2026"
+// Public business details, but configured on the server. Confirm them with the owner
+// before launch; never use a client's address or phone as a business contact.
+const value = (input: string | undefined) => input?.trim() || null;
+
+export const business = {
+  legalName: value(process.env.LEGAL_BUSINESS_NAME) ?? 'Biomama Care by Dayse Morales',
+  address: value(process.env.LEGAL_BUSINESS_ADDRESS),
+  privacyEmail: value(process.env.LEGAL_PRIVACY_EMAIL) ?? 'biomamacare@gmail.com',
+  contactEmail: value(process.env.LEGAL_CONTACT_EMAIL) ?? 'biomamacare@gmail.com',
+  phone: value(process.env.LEGAL_BUSINESS_PHONE),
+  // Set the date of the actual approved revision (not the date of a build).
+  lastUpdated: value(process.env.LEGAL_LAST_UPDATED) ?? '22 December 2026 (draft)',
 };

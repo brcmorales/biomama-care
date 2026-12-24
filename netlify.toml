@@ -1,6 +1,6 @@
 [build]
   base = "web"
-  command = "npm run build"
+  command = "npm run build && node scripts/release-migration.mjs"
   publish = ".next"
 
 [build.environment]
@@ -10,3 +10,13 @@
 # Declared explicitly so it is always installed for this site.
 [[plugins]]
   package = "@netlify/plugin-nextjs"
+
+# Previews must never inherit production database or provider credentials.
+# Opt in only for contexts with a separately verified synthetic environment.
+[context.deploy-preview]
+  ignore = "if [ \"$BIOMAMA_PREVIEW_ISOLATED\" = true ]; then exit 1; else exit 0; fi"
+  command = "test \"$BIOMAMA_PREVIEW_ISOLATED\" = true && npm run build"
+
+[context.branch-deploy]
+  ignore = "if [ \"$BIOMAMA_PREVIEW_ISOLATED\" = true ]; then exit 1; else exit 0; fi"
+  command = "test \"$BIOMAMA_PREVIEW_ISOLATED\" = true && npm run build"

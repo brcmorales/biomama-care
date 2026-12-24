@@ -3,8 +3,7 @@
 Next.js 15 (App Router) + next-intl (EN default, PT) + PostgreSQL/Prisma.
 Phase 1: Home, Services, Register/Login, Booking with live slots (logged-in clients only), EN/PT switch.
 
-> **Status:** this code was written without being installed, type-checked or built
-> (no package network in the authoring environment). Expect small fixes on first run.
+> Production readiness: see [the release checklist](../docs/production-readiness.md). The public site is bilingual (English at /en, Brazilian Portuguese at /pt). New production registration and booking require legal and operational approval.
 
 ## Run locally
 ```bash
@@ -22,7 +21,7 @@ Services and prices now live in the database and are edited at `/admin/services`
 npm run db:seed        # adds the 6 starter services (never overwrites existing ones)
 npm run admin:create   # creates the first admin; password typed hidden, min 14 chars
 ```
-Then log in at `/login`: admins land on `/admin`. Admin accounts cannot be created from the website.
+Before production login, enroll administrator MFA following [the operator runbook](../docs/admin-mfa.md). Then log in at `/login`: admins land on `/admin`. Admin accounts cannot be created from the website.
 Every admin page and server action re-checks the role on the server; non-admins get a 404.
 Price changes are kept in `ServicePriceHistory` and every edit in `AuditLog`.
 
@@ -37,17 +36,18 @@ If Google is unreachable, booking pauses instead of risking a double booking.
 `/forgot-password`, `/reset-password`, `/verify-email`. One-time tokens (random 32 bytes, only the SHA-256 hash is stored,
 reset valid 1 h, confirmation 24 h, single use, 1 new link per minute). Resetting logs out every device.
 Confirming needs a button press, so mail scanners cannot burn the link. Booking requires a confirmed e-mail
-**only when an e-mail service is configured** (`RESEND_API_KEY`, `EMAIL_FROM`, `SITE_URL`). Without it, links are
-printed in the local server console (dev only) and nobody is blocked.
-After pulling this phase run: `npx prisma migrate dev --name auth_tokens` (answer NO if it ever offers to reset the database).
+in production. Transactional email must be configured (`RESEND_API_KEY`, `EMAIL_FROM`, `SITE_URL`); new production registration and booking fail closed when launch requirements are incomplete. Development can use only synthetic test accounts.
+After pulling this phase run: `npx prisma migrate deploy` (answer NO if it ever offers to reset the database).
 
 ## Security notes
 - Passwords: Argon2id. Sessions: random token, only its SHA-256 stored; HttpOnly/Secure/SameSite=Lax cookie.
 - Lockout after 5 failed logins (15 min); generic login error; redirect allowlist.
 - Roles are set server-side only. Never commit `.env`. Card data is never stored (Stripe in phase 2).
-- Trade-off: registration reveals whether an email exists (`emailTaken`). Replace with email verification in phase 2.
+- Registration uses generic account responses; timing resistance and rate limiting still require staging and ingress verification.
 - Prices are `null` until confirmed, so the site shows "price on request".
-- Legal pages (privacy, cookies, terms) are drafts in `docs/legal/` and are not yet on the site.
+- Legal pages are bilingual drafts and launch-gated. Review `docs/legal/README.md`.
+
+Authentication maintenance: [operator-only dry-run and bounded expired-session cleanup](../docs/auth-maintenance.md). No customer records or audit history are deleted by this command.
 
 ## Deploy (Netlify)
 `netlify.toml` at the repo root sets `base = "web"`. Set env vars from `.env.example` in Netlify.

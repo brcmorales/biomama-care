@@ -55,7 +55,9 @@ enum PaymentStatus {
 
 model User {
   id              String    @id @default(uuid()) @db.Uuid
-  email           String    @unique
+  email           String?   @unique // Legacy email accounts and separate administrators only.
+  username        String?   @unique // Normalized alias; no email for new clients.
+  recoveryCodeHash String?  @unique // Hash of a one-time 256-bit recovery code; never the plaintext.
   passwordHash    String
   role            Role      @default(CLIENT)
   fullName        String
@@ -63,6 +65,8 @@ model User {
   language        String    @default("en")
   emailVerifiedAt DateTime?
   mfaEnabled      Boolean   @default(false)
+  mfaSecretEncrypted String? // AES-256-GCM, key held separately in server environment
+  mfaLastCounter BigInt? // monotone TOTP replay barrier
   failedLogins    Int       @default(0)
   lockedUntil     DateTime?
   createdAt       DateTime  @default(now())
@@ -82,10 +86,12 @@ model Session {
   userId    String   @db.Uuid
   expiresAt DateTime
   createdAt DateTime @default(now())
+  mfaVerifiedAt DateTime? // only set after an administrator TOTP succeeds
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+  @@index([expiresAt])
 }
 
 model ClientProfile {
@@ -151,6 +157,9 @@ model Appointment {
   // Price frozen at booking time
   priceCents      Int?
   calendarEventId String?
+  // Appointment-scoped phone provided with the booking request.
+  // Encrypt with an independent server-only key; do not place in Calendar or email.
+  whatsappContactEncrypted String?
   createdAt       DateTime          @default(now())
 
   client   User      @relation(fields: [clientId], references: [id])
@@ -220,4 +229,14 @@ model AuthToken {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, type])
+  @@index([expiresAt])
+}
+
+// Short-lived, pseudonymous HMAC buckets, shared by all app instances.
+model AuthAttemptBucket {
+  key       String   @id
+  count     Int
+  expiresAt DateTime
+
+  @@index([expiresAt])
 }

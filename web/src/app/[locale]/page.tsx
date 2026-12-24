@@ -1,6 +1,8 @@
 import Image from 'next/image';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
+import { instagramUrl } from '@/config/social';
+import { bookingLaunchReady } from '@/lib/booking-consent';
 
 type Item = { name?: string; sub?: string; text?: string; title?: string; h?: string; p?: string };
 
@@ -8,6 +10,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations('home');
+  const ti = await getTranslations('instagram');
+  const onlineOpen = bookingLaunchReady();
   const list = (key: string) => t.raw(key) as Item[];
   const badges = t.raw('about.badges') as string[];
 
@@ -21,10 +25,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             <h1>{t('h1a')} <br />{t('h1b')}</h1>
             <p className="lead">{t('heroP')}</p>
             <div className="hero-actions">
-              <Link className="btn" href="/booking">{t('cta1')}</Link>
-              <Link className="btn ghost" href="/services">{t('cta2')}</Link>
+              <Link className="btn" href="/booking">{t(onlineOpen ? 'cta1' : 'ctaSoon')}</Link>
+              <Link className="btn ghost" href="/services">{t(onlineOpen ? 'cta2' : 'servicesSoon')}</Link>
             </div>
-            <p className="note">{t('heroNote')}</p>
+            <p className="note">{t(onlineOpen ? 'heroNote' : 'bookingPaused')}</p>
           </div>
           <Image src="/brand/logo-mark.png" alt={t('imageAlt')} width={588} height={490} priority />
         </div>
@@ -70,6 +74,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             <p>{t('about.p2')}</p>
             <p>{t('about.p3')}</p>
             <ul className="badges">{badges.map((b) => <li key={b}>{b}</li>)}</ul>
+            <a className="btn ghost small" href={instagramUrl} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">{ti('button')} · @biomama_care</a>
           </div>
         </div>
       </section>
@@ -110,13 +115,13 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
       <section className="section tint">
         <div className="wrap">
-          <h2>{t('steps.title')}</h2>
+          <h2>{t(onlineOpen ? 'steps.title' : 'steps.soonTitle')}</h2>
           <ol className="steps">
             {list('steps.items').map((it) => (
               <li key={it.h}><strong>{it.h}</strong>{it.p}</li>
             ))}
           </ol>
-          <Link className="btn" href="/register">{t('cta1')}</Link>
+          {onlineOpen ? <Link className="btn" href="/register">{t('cta1')}</Link> : <Link className="btn" href="/booking">{t('ctaSoon')}</Link>}
         </div>
       </section>
     </>

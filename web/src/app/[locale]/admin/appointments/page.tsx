@@ -1,13 +1,15 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { adminCancelAppointmentAction } from '@/actions/admin';
+import { adminCancelAppointmentAction, adminConfirmAppointmentAction, adminRemoveAppointmentContactAction } from '@/actions/admin';
 import ConfirmSubmit from '@/components/ConfirmSubmit';
 import { Link } from '@/i18n/navigation';
 import { ACTIVE_STATUSES } from '@/lib/availability';
 import { requireAdmin } from '@/lib/auth';
 import { db } from '@/lib/db';
-import { TZ } from '@/lib/time';
+import { dublinToday, dublinToUtc, TZ } from '@/lib/time';
+import { confirmationMessage, whatsappChatLink } from '@/lib/whatsapp-contact';
+import { bookingContactConfigured, decryptBookingContact } from '@/lib/appointment-contact';
 
-const FILTERS = ['upcoming', 'past', 'cancelled'] as const;
+const FILTERS = ['today', 'upcoming', 'past', 'cancelled'] as const;
 type Filter = (typeof FILTERS)[number];
 const LIMIT = 100;
 
@@ -29,30 +31,39 @@ export default async function AdminAppointments({
   // Only known values are used: anything else falls back to the default filter.
   const filter: Filter = FILTERS.find((f) => f === one(sp.f)) ?? 'upcoming';
   const error = one(sp.error);
-  const knownErrors = ['invalid', 'notFound'];
+  const rawReference = one(sp.reference)?.trim();
+  const reference = rawReference && /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(rawReference) ? rawReference.toLowerCase() : null;
+  const knownErrors = ['invalid', 'notFound', 'contactInvalid', 'confirmationPaused', 'confirmationCalendar'];
 
   const now = new Date();
+  const day = dublinToday(now);
+  const today = dublinToUtc(day.y, day.m, day.d);
+  const tomorrow = dublinToUtc(day.y, day.m, day.d + 1);
   const where =
-    filter === 'upcoming'
+    filter === 'today'
+      ? { startsAt: { gte: today, lt: tomorrow }, status: { in: ACTIVE_STATUSES } }
+      : filter === 'upcoming'
       ? { startsAt: { gte: now }, status: { in: ACTIVE_STATUSES } }
       : filter === 'past'
         ? { startsAt: { lt: now }, status: { not: 'CANCELLED' as const } }
         : { status: 'CANCELLED' as const };
 
   const rows = await db.appointment.findMany({
-    where,
-    orderBy: { startsAt: filter === 'upcoming' ? 'asc' : 'desc' },
+    where: reference ? { id: reference } : where,
+    orderBy: { startsAt: (filter === 'upcoming' || filter === 'today') ? 'asc' : 'desc' },
     take: LIMIT,
     select: {
       id: true,
       startsAt: true,
       status: true,
       priceCents: true,
-      client: { select: { fullName: true, email: true, phone: true } },
+      whatsappContactEncrypted: true,
+      client: { select: { fullName: true, email: true, language: true } },
       service: { select: { nameEn: true, namePt: true } },
     },
   });
 
+  const contactEnabled = bookingContactConfigured();
   const fmt = new Intl.DateTimeFormat(locale === 'pt' ? 'pt-PT' : 'en-IE', { dateStyle: 'medium', timeStyle: 'short', timeZone: TZ });
   const euro = new Intl.NumberFormat(locale === 'pt' ? 'pt-PT' : 'en-IE', { style: 'currency', currency: 'EUR' });
 
@@ -61,10 +72,19 @@ export default async function AdminAppointments({
       <h1>{t('title')}</h1>
       <p className="lead">{t('intro')}</p>
 
+      {sp.confirmed === '1' && <p className="okmsg" role="status">{t('confirmedOk')}</p>}
+      {sp.reminder === 'late' && <p className="note" role="alert">{t('reminderLate')}</p>}
+      {sp.contact === 'updated' && <p className="okmsg" role="status">{t('contactSaved')}</p>}
       {sp.cancelled === '1' && <p className="okmsg" role="status">{t('cancelledOk')}</p>}
       {sp.calendar === 'failed' && <p className="note" role="alert">{t('calendarFailed')}</p>}
       {error && <p className="note" role="alert">{knownErrors.includes(error) ? t(`errors.${error}`) : t('errors.invalid')}</p>}
 
+      <form method="get" className="form" style={{ maxWidth: '40rem', marginTop: '1rem' }}>
+        <label>{t('findReference')}<input name="reference" type="text" maxLength={36} autoComplete="off" required /></label>
+        <button className="btn small" type="submit">{t('findBooking')}</button>
+        {rawReference && !reference && <p role="alert" className="note">{t('errors.contactInvalid')}</p>}
+        {reference && <p className="note">{t('referenceResult')}</p>}
+      </form>
       <nav className="admin-tabs" aria-label={t('title')} style={{ marginTop: '1rem' }}>
         {FILTERS.map((f) => (
           <Link key={f} href={{ pathname: '/admin/appointments', query: { f } }} aria-current={f === filter ? 'page' : undefined} style={f === filter ? { background: 'var(--pink)' } : undefined}>
@@ -84,13 +104,35 @@ export default async function AdminAppointments({
               </tr>
             </thead>
             <tbody>
-              {rows.map((a) => (
+              {rows.map((a) => {
+                const phone = decryptBookingContact(a.id, a.whatsappContactEncrypted);
+                const chat = a.status === 'CONFIRMED' && phone ? whatsappChatLink(phone, confirmationMessage(a.client.language)) : null;
+                return (
                 <tr key={a.id}>
                   <td>{fmt.format(a.startsAt)}</td>
-                  <td>{a.client.fullName}</td>
+                  <td>{a.client.fullName}<br /><small>{a.id}</small></td>
                   <td>
-                    <a href={`mailto:${a.client.email}`}>{a.client.email}</a>
-                    {a.client.phone && <><br />{a.client.phone}</>}
+                    {a.client.email && <a href={`mailto:${a.client.email}`}>{a.client.email}</a>}
+                    {phone && <><br />{phone}</>}
+                    {chat && <><br /><a className="btn ghost small" href={chat} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">{t('confirmWhatsApp')}</a></>}
+                    {contactEnabled && phone && a.status === 'PENDING' && (
+                      <details>
+                        <summary>{t('verifyBooking')}</summary>
+                        <form action={adminConfirmAppointmentAction} className="form">
+                          <input type="hidden" name="id" value={a.id} />
+                          <label>{t('bookingReference')}<input name="reference" autoComplete="off" maxLength={36} required /></label>
+                          <label>{t('whatsAppNumber')}<input type="tel" name="phone" placeholder="+353..." autoComplete="off" maxLength={24} required /></label>
+                          <label className="check"><input type="checkbox" name="customerInitiated" required /><span>{t('customerInitiated')}</span></label>
+                          <button type="submit" className="btn ghost small">{t('confirmInCalendar')}</button>
+                        </form>
+                      </details>
+                    )}
+                    {a.whatsappContactEncrypted && (
+                      <form action={adminRemoveAppointmentContactAction}>
+                        <input type="hidden" name="id" value={a.id} />
+                        <button type="submit" className="btn ghost small">{t('removeContact')}</button>
+                      </form>
+                    )}
                   </td>
                   <td>
                     {locale === 'pt' ? a.service.namePt : a.service.nameEn}
@@ -106,7 +148,8 @@ export default async function AdminAppointments({
                     )}
                   </td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
         </div>

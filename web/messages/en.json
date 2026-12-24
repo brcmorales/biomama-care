@@ -14,7 +14,9 @@
     "register": "Create account",
     "language": "Language",
     "mainMenu": "Main",
-    "admin": "Admin"
+    "admin": "Admin",
+    "skip": "Skip to content",
+    "bookSoon": "Booking soon"
   },
   "home": {
     "eyebrow": "Breastfeeding Counsellor · Dublin",
@@ -23,7 +25,7 @@
     "heroP": "Evidence-based, compassionate breastfeeding support — from pregnancy through the whole postpartum journey, in person in Dublin.",
     "cta1": "Book a consultation",
     "cta2": "View services & prices",
-    "heroNote": "Booking is available to registered clients — signing up takes a minute.",
+    "heroNote": "Create an account with an alias and password to request an appointment.",
     "imageAlt": "Watercolour illustration of a mother holding her baby surrounded by hibiscus flowers",
     "hib": {
       "eyebrow": "The hibiscus",
@@ -134,25 +136,29 @@
     },
     "steps": {
       "title": "Booking in four calm steps",
+      "soonTitle": "How online booking will work",
       "items": [
         {
           "h": "Create your account",
-          "p": "Secure sign-up with your email."
+          "p": "Choose an alias and password, with no email address required."
         },
         {
-          "h": "Choose a service",
-          "p": "Pick the support you need."
+          "h": "Choose your appointment",
+          "p": "Select a service and time, then provide a WhatsApp number with its country code."
         },
         {
-          "h": "Pick a time",
-          "p": "Live slots from Dayse’s diary."
+          "h": "Send your request",
+          "p": "Open the prepared WhatsApp message with your booking reference."
         },
         {
-          "h": "You’re booked",
-          "p": "Confirmation by email and app."
+          "h": "Wait for confirmation",
+          "p": "Dayse will review your request and confirm the appointment."
         }
       ]
-    }
+    },
+    "bookingPaused": "We are preparing online bookings. Follow us for updates; please do not send health information via social media.",
+    "ctaSoon": "Online bookings coming soon",
+    "servicesSoon": "Discover our services"
   },
   "services": {
     "eyebrow": "Services & prices",
@@ -201,32 +207,36 @@
     },
     "helpEyebrow": "Not sure where to start?",
     "helpTitle": "Send a message and Dayse will guide you",
-    "helpText": "A quick chat helps choose the right session — no commitment."
+    "helpText": "A quick chat helps choose the right session — no commitment.",
+    "bookingPaused": "Online bookings are currently closed.",
+    "bookingInfo": "About online booking"
   },
   "auth": {
     "loginTitle": "Welcome back",
-    "loginIntro": "Log in to book and manage your sessions.",
+    "loginIntro": "Sign in with your username and password.",
     "registerTitle": "Create your account",
-    "registerIntro": "Registered clients can book sessions with Dayse.",
+    "registerIntro": "Choose an alias and password to book sessions with Dayse. No email address or real name is required.",
     "fullName": "Full name",
     "email": "Email",
     "phone": "Phone (optional)",
     "password": "Password",
     "passwordHint": "At least 12 characters. A short sentence is a good password.",
-    "acceptPrivacy": "I have read the <link>Privacy Policy</link> and agree to my data being processed to manage my bookings.",
+    "acceptPrivacy": "I have read the <link>Privacy Policy</link>.",
     "submitLogin": "Log in",
     "submitRegister": "Create account",
     "noAccount": "No account yet?",
     "haveAccount": "Already registered?",
-    "secureNote": "Your data is encrypted and handled under GDPR.",
+    "secureNote": "Passwords are stored as secure hashes. Read our privacy policy for details.",
     "errors": {
-      "invalid": "Email or password is incorrect, or the account is temporarily locked.",
-      "validation": "Please check the form: name, a valid email and a password of at least 12 characters.",
+      "invalid": "Username, email, password or administrator code is incorrect, or the account is temporarily locked.",
+      "validation": "Choose a valid username and a password of at least 12 characters.",
       "emailTaken": "This email is already registered. Try logging in.",
-      "consent": "Please accept the Privacy Policy to continue.",
+      "consent": "Please confirm that you have read the Privacy Policy.",
       "reset_validation": "Please use a password of at least 12 characters.",
       "reset_mismatch": "The two passwords do not match.",
-      "reset_invalid": "This link is invalid or has expired. Please request a new one."
+      "reset_invalid": "This link is invalid or has expired. Please request a new one.",
+      "unavailable": "Online registration is temporarily unavailable. Please contact us.",
+      "chooseAlias": "This alias could not be used. Try another or wait a few minutes."
     },
     "forgotLink": "Forgot your password?",
     "forgotTitle": "Reset your password",
@@ -240,12 +250,40 @@
     "resetSubmit": "Save new password",
     "resetDone": "Password updated. Please log in with your new password.",
     "verifyTitle": "Confirm your email",
-    "verifyIntro": "Press the button to confirm this email address.",
+    "verifyIntro": "Sign in to the account you created, then open the email link and confirm. If you did not create this account, do not confirm the link.",
     "verifyButton": "Confirm my email",
-    "verifyInvalid": "This link is invalid or has expired. Log in and ask for a new one.",
+    "verifyInvalid": "This link is invalid, expired or belongs to a different account. Sign in to the correct account, or request a new link.",
     "verifiedDone": "Email confirmed. You can now log in and book.",
-    "registered": "Account created. Please log in.",
-    "registeredEmail": "Account created. We sent you an email to confirm your address: you will need it to book. Then log in."
+    "registered": "If we can create an account for that address, check your inbox. If you already have an account, log in or reset your password.",
+    "registeredEmail": "If we can create an account for that address, check your inbox. If you already have an account, log in or reset your password.",
+    "verifySignIn": "Sign in to the same account first, then reopen the email link.",
+    "mfaCode": "Authenticator code",
+    "mfaHint": "Required for administrators only. Enter the current 6-digit code from your authenticator app.",
+    "username": "Username (alias)",
+    "legacyEmail": "Existing account email",
+    "legacyLoginTitle": "Existing accounts and administration",
+    "legacyLoginIntro": "Use this sign-in only if your account was created with an email address or you administer Biomama Care.",
+    "usernameLoginLink": "Back to username login",
+    "legacyLoginLink": "Existing accounts or administration",
+    "loginIdentifier": "Username or email (existing accounts)",
+    "usernameHint": "3–32 letters, numbers, dots, underscores or hyphens. Start with a letter or number. Avoid using your real name or birth date.",
+    "aliasCreated": "Your account was created.",
+    "savedUsername": "Your username: {username}",
+    "passwordRecovered": "Your password was changed. Your previous recovery code and sessions are no longer valid.",
+    "recoveryCode": "Recovery code",
+    "saveRecoveryCode": "Save this code securely now. It is shown only once and can reset your password. Never share it, including with Dayse.",
+    "lostRecoveryCode": "Without your password and recovery code, we cannot safely restore your alias account.",
+    "recoveryTitle": "Recover using your code",
+    "recoveryIntro": "Enter your username and the code you saved when creating the account. A new code will replace it.",
+    "emailValidation": "Enter a valid email address.",
+    "legacyRecoveryTitle": "Older account or administrator? Recover by email",
+    "recoveryErrors": {
+      "validation": "Check your username, recovery code and password. Choose a password of at least 12 characters.",
+      "mismatch": "The two passwords do not match.",
+      "invalid": "The details are invalid or the request is temporarily limited.",
+      "signIn": "The details are invalid.",
+      "unavailable": "Recovery is temporarily unavailable. Try again later."
+    }
   },
   "booking": {
     "title": "Book your session",
@@ -265,7 +303,7 @@
     "cancelled": "Your appointment was cancelled.",
     "mineTitle": "Your upcoming appointments",
     "cancel": "Cancel appointment",
-    "cancelNote": "Free cancellation up to 24 hours before. Closer than that, please message us.",
+    "cancelNote": "You can cancel online up to 24 hours before your appointment. For later cancellation or to exercise statutory rights, contact us.",
     "errors": {
       "taken": "Sorry, that time was just taken. Please choose another.",
       "limit": "You already have 3 upcoming appointments. Cancel one or contact us to book more.",
@@ -273,14 +311,44 @@
       "tooLate": "This appointment starts in less than 24 hours, so it cannot be cancelled online. Please message us.",
       "notFound": "We could not find that appointment.",
       "calendarDown": "The calendar is temporarily unavailable. Please try again in a few minutes.",
-      "verify": "Please confirm your email before booking."
+      "verify": "Please confirm your email before booking.",
+      "paused": "Online booking is temporarily unavailable. Please contact us.",
+      "acceptTerms": "Please accept the current booking terms and health-data consent before booking.",
+      "quoteChanged": "The service details changed. Please review the new price and duration before booking.",
+      "busy": "Another booking is being processed. Please try again.",
+      "rateLimited": "Too many booking requests. Please try again in a few minutes.",
+      "phoneInvalid": "Enter a valid WhatsApp number and authorise contact for this appointment.",
+      "pendingExisting": "You already have a request awaiting confirmation. Send the WhatsApp message or cancel the previous request before booking again."
     },
     "verifyTitle": "Please confirm your email first",
     "verifyText": "We sent you a link to confirm your email. Open it, then come back here to book. Did not arrive? Send it again.",
     "resend": "Send the link again",
     "verificationSent": "If your email is not confirmed yet, a new link is on its way.",
     "verifiedOk": "Email confirmed. You can book now.",
-    "termsNote": "By booking you agree to our <link>Terms of Booking</link>."
+    "termsNote": "By booking you agree to our <link>Terms of Booking</link>.",
+    "acceptTerms": "I accept the <link>Terms of Booking</link>.",
+    "acceptHealth": "I explicitly consent to the processing of health information that may be inferred from my chosen service, to arrange my appointment. I can withdraw consent as described in the <link>Privacy Policy</link>.",
+    "confirm": "Confirm booking",
+    "confirmPaid": "Book with obligation to pay",
+    "unpriced": "Contact us for a price before booking.",
+    "quote": "Total: {price} · {duration} min",
+    "bookingReference": "Booking reference",
+    "confirmWhatsApp": "Confirm via WhatsApp",
+    "whatsAppNote": "Send the prepared message containing your reference and provided number. Dayse will check the conversation and confirm the booking. Please do not send health information.",
+    "bookedPending": "Request recorded! Confirm via WhatsApp so Dayse can verify and confirm the appointment.",
+    "statusPending": "Awaiting confirmation",
+    "statusConfirmed": "Confirmed",
+    "whatsAppContact": "WhatsApp for confirmation",
+    "phoneCountry": "Country or region",
+    "otherCountry": "Other country or region",
+    "countryCode": "International calling code (without +)",
+    "phoneDigits": "Number with area code (digits only)",
+    "phoneNote": "Choose the correct country code and enter the number in international format, without repeating the country code or adding a local trunk zero.",
+    "acceptWhatsApp": "I authorise use of this number for confirmation and communication about this appointment via WhatsApp.",
+    "comingSoonTitle": "Online booking coming soon!",
+    "comingSoonText": "We are preparing a safe and welcoming booking experience. You will be able to request your appointment here soon.",
+    "followInstagram": "Follow us on Instagram",
+    "comingSoonNote": "In the meantime, follow Biomama Care for updates. Please do not send health information via social media."
   },
   "footer": {
     "about": "Supporting families in Dublin, in English and Portuguese.",
@@ -380,7 +448,8 @@
       "filters": {
         "upcoming": "Upcoming",
         "past": "Past",
-        "cancelled": "Cancelled"
+        "cancelled": "Cancelled",
+        "today": "Today"
       },
       "empty": "Nothing to show here yet.",
       "contact": "Contact",
@@ -391,10 +460,26 @@
       "calendarFailed": "The appointment was cancelled, but the Google Calendar event could not be removed. Please delete it by hand.",
       "errors": {
         "invalid": "Something went wrong with that request.",
-        "notFound": "That appointment was not found or was already cancelled."
+        "notFound": "That appointment was not found or was already cancelled.",
+        "contactInvalid": "The reference or number does not match the request, or confirmation is unavailable.",
+        "confirmationPaused": "Confirmation is disabled until launch readiness is approved.",
+        "confirmationCalendar": "Google Calendar could not confirm the appointment. The request remains pending; check the calendar and retry."
       },
       "limitNote": "Showing the latest {n} appointments.",
-      "notifyNote": "Clients are not told automatically yet. After cancelling, please let the client know (e-mail or message)."
+      "notifyNote": "No messages are sent automatically. After cancelling, notify the customer through the agreed channel.",
+      "confirmWhatsApp": "Open WhatsApp confirmation",
+      "whatsAppNumber": "International number (+country code)",
+      "customerInitiated": "I checked the reference, the number provided, and the actual sender number in the conversation.",
+      "removeContact": "Remove contact",
+      "contactSaved": "Appointment contact removed.",
+      "verifyBooking": "Verify WhatsApp request",
+      "bookingReference": "Paste the received reference",
+      "confirmInCalendar": "Confirm in Google Calendar",
+      "confirmedOk": "Appointment confirmed in Google Calendar.",
+      "reminderLate": "Confirmation was near or after 08:00 Dublin time. Send the message manually; the morning reminder may not be delivered.",
+      "findReference": "Reference received via WhatsApp",
+      "findBooking": "Find appointment",
+      "referenceResult": "Showing the result for the provided reference."
     }
   },
   "legal": {

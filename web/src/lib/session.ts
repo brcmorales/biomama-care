@@ -1,43 +1,62 @@
 import 'server-only';
 import { createHash, randomBytes } from 'node:crypto';
+import type { Prisma, Role } from '@prisma/client';
 import { cache } from 'react';
 import { cookies } from 'next/headers';
 import { db } from './db';
+import { adminMfaEnrollmentUsable, adminMfaRequired } from './admin-mfa';
 
 const COOKIE_NAME = 'bc_session';
-const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 14; // 14 days
-
-// Only a SHA-256 hash of the token is stored, so a database leak does not expose live sessions.
+const CLIENT_TTL_MS = 1000 * 60 * 60 * 24 * 14;
+const ADMIN_TTL_MS = 1000 * 60 * 60 * 8;
+const TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
 const hashToken = (token: string) => createHash('sha256').update(token).digest('hex');
 
-// Creates a session row and returns the raw token (shown once; only its hash is stored).
-// Used for browser cookies and for the mobile app's bearer token.
-export async function issueSessionToken(userId: string): Promise<{ token: string; expiresAt: Date }> {
+export type IssuedSession = { token: string; expiresAt: Date };
+
+// Must run inside a transaction holding the account row lock. Roles are read
+// from the database by the login caller, not accepted from the browser.
+export async function issueSessionToken(tx: Prisma.TransactionClient, userId: string, role: Role, mfaVerifiedAt: Date | null): Promise<IssuedSession> {
+  if (role === 'ADMIN' && process.env.NODE_ENV === 'production' && !mfaVerifiedAt) {
+    throw new Error('Refusing administrative session without MFA');
+  }
   const token = randomBytes(32).toString('base64url');
-  const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
-  await db.session.create({ data: { tokenHash: hashToken(token), userId, expiresAt } });
+  const now = new Date();
+  const expiresAt = new Date(now.getTime() + (role === 'ADMIN' ? ADMIN_TTL_MS : CLIENT_TTL_MS));
+  await tx.session.deleteMany({ where: { userId, expiresAt: { lte: now } } });
+  await tx.session.create({ data: { tokenHash: hashToken(token), userId, expiresAt, mfaVerifiedAt } });
   return { token, expiresAt };
 }
 
-const sessionUserSelect = { id: true, email: true, fullName: true, role: true, language: true, emailVerifiedAt: true, deletedAt: true } as const;
+const sessionUserSelect = { id: true, email: true, username: true, fullName: true, role: true, language: true, emailVerifiedAt: true, deletedAt: true, mfaEnabled: true, mfaSecretEncrypted: true } as const;
 
-// Token -> user, or null when unknown, expired or the account was deleted.
 export async function userFromToken(token: string) {
+  if (!TOKEN_PATTERN.test(token)) return null;
   const session = await db.session.findUnique({
     where: { tokenHash: hashToken(token) },
     include: { user: { select: sessionUserSelect } },
   });
-  if (!session || session.expiresAt < new Date() || session.user.deletedAt) return null;
-  return session.user;
+  if (!session || session.expiresAt <= new Date() || session.user.deletedAt) return null;
+  // Cap existing admin sessions as well, including sessions issued before this change.
+  if (session.user.role === 'ADMIN') {
+    if (Date.now() - session.createdAt.getTime() >= ADMIN_TTL_MS) return null;
+    if (adminMfaRequired(session.user.mfaEnabled) &&
+        (!session.mfaVerifiedAt || !adminMfaEnrollmentUsable(session.user))) return null;
+  }
+  const { mfaEnabled: _enabled, mfaSecretEncrypted: _secret, ...user } = session.user;
+  return user;
 }
 
 export async function revokeSessionToken(token: string): Promise<void> {
+  if (!TOKEN_PATTERN.test(token)) return;
   await db.session.deleteMany({ where: { tokenHash: hashToken(token) } });
 }
 
-export async function createSession(userId: string): Promise<void> {
-  const { token, expiresAt } = await issueSessionToken(userId);
-  (await cookies()).set(COOKIE_NAME, token, {
+export async function createSession({ token, expiresAt }: IssuedSession): Promise<void> {
+  const jar = await cookies();
+  const previous = jar.get(COOKIE_NAME)?.value;
+  if (previous && previous !== token) await revokeSessionToken(previous);
+  jar.set(COOKIE_NAME, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
@@ -47,16 +66,13 @@ export async function createSession(userId: string): Promise<void> {
 }
 
 export const getSessionUser = cache(async () => {
-  // Outside the try/catch on purpose: while building, Next signals "this page is dynamic" by throwing
-  // here. Catching that signal would make Next try to pre-render pages that need the visitor and the database.
   const jar = await cookies();
   try {
     const token = jar.get(COOKIE_NAME)?.value;
     if (!token) return null;
     return await userFromToken(token);
-  } catch (error) {
-    // Fail closed: if anything goes wrong the visitor is treated as logged out.
-    console.error('getSessionUser failed', error);
+  } catch {
+    console.error('getSessionUser failed');
     return null;
   }
 });
