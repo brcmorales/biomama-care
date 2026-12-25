@@ -63,13 +63,15 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
       <section className="section" id="about">
         <div className="wrap about">
+          <div className="about-intro">
+            <p className="eyebrow">{t('about.eyebrow')}</p>
+            <h2>{t('about.title')}</h2>
+          </div>
           <figure className="about-photo">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/brand/dayse-portrait.webp" width={720} height={900} alt={t('about.photoAlt')} loading="lazy" decoding="async" />
           </figure>
           <div className="about-text">
-            <p className="eyebrow">{t('about.eyebrow')}</p>
-            <h2>{t('about.title')}</h2>
             <p>{t('about.p1')}</p>
             <p>{t('about.p2')}</p>
             <p>{t('about.p3')}</p>
