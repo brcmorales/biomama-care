@@ -1,58 +1,79 @@
 # Biomama Care
 
-Site e aplicativo móvel da **Biomama Care — Dayse Morales, Breastfeeding Counsellor** (Dublin).
-Idioma nativo: inglês britânico, com opção de tradução para português.
+**Projeto de software | Next.js · TypeScript · PostgreSQL · Prisma · next-intl**
 
-> Cinco pétalas. Cinco pilares. Um propósito.
+Aplicação web bilíngue para uma consultoria de amamentação em Dublin, com site institucional, gestão de serviços e fluxo de agendamento. O projeto reúne a identidade visual, a implementação web e documentação de arquitetura e segurança.
 
-## Estado atual
+[![CI](https://github.com/brcmorales/biomama-care/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/brcmorales/biomama-care/actions/workflows/ci.yml)
 
-Fase de **esboço visual** (sem código de aplicação ainda).
+[Endereço do site](https://biomamacare.netlify.app/) · [Código web](web/) · [Executar localmente](web/README.md) · [Testes e CI](https://github.com/brcmorales/biomama-care/actions)
+
+## Visão rápida
+
+- Interface responsiva em inglês e português.
+- Serviços e preços administráveis; autenticação, confirmação de e-mail e recuperação de senha.
+- Agendamento com disponibilidade, regras de cancelamento e proteção contra sobreposição no banco.
+- Administração com verificação de papéis no servidor e registros de auditoria.
+- Testes automatizados, integração com PostgreSQL e verificações de dependências e segredos.
+
+**Estado do projeto:** a aplicação web está implementada no diretório `web/`. O site público é institucional; novos cadastros e agendamentos em produção permanecem condicionados à aprovação operacional e legal. Consulte o [checklist de prontidão](docs/production-readiness.md). Não há afirmação de certificação de segurança ou conformidade.
+
+## Visão do produto
+
+As imagens abaixo são **esboços de design** já registrados no repositório, não capturas da versão publicada.
+
+| Home (EN/PT) | Serviços |
+| --- | --- |
+| ![Esboço Home](design/screens/01-home.png) | ![Esboço serviços](design/screens/02-servicos.png) |
+
+[Agendamento](design/screens/03-agendamento.png) · [Login](design/screens/04-login.png) · [Painel admin](design/screens/05-painel-admin.png) · [Conceito mobile](design/screens/06-app-mobile.png)
+
+## Arquitetura
+
+```text
+Navegador (EN/PT)
+       │
+Next.js App Router / ações e rotas do servidor
+       │
+Prisma ─── PostgreSQL
+       │
+Integrações opcionais: Google Calendar e e-mail transacional
+```
 
 | Pasta | Conteúdo |
-|---|---|
-| `brand/` | Identidade visual, papel timbrado, modelo de carrossel e textos da marca |
-| `design/canvas-source/` | Código-fonte das 6 telas do esboço (Home, Serviços, Agendamento, Login, Admin, App) |
-| `design/assets/` | Logo e elementos florais recortados da identidade visual |
-| `design/screens/` | Imagens PNG de cada tela do esboço |
-| `docs/` | Escopo, fluxogramas, modelo do banco de dados e requisitos de segurança |
+| --- | --- |
+| `web/` | Código Next.js, Prisma e testes |
+| `brand/` | Identidade visual e materiais da marca |
+| `design/canvas-source/` | Código-fonte de esboços do canvas (não abre diretamente no navegador) |
+| `design/assets/`, `design/screens/` | Recursos visuais e esboços |
+| `docs/` | Escopo, arquitetura, modelo do banco e requisitos de segurança |
 
-## Esboço visual
+## Executar e testar
 
-| | |
-|---|---|
-| **Home** (EN/PT) | ![Home](design/screens/01-home.png) |
-| **Serviços e valores** | ![Serviços](design/screens/02-servicos.png) |
-| **Agendamento** (só cadastradas) | ![Agendamento](design/screens/03-agendamento.png) |
-| **Login / Cadastro** | ![Login](design/screens/04-login.png) |
-| **Painel do administrador** | ![Admin](design/screens/05-painel-admin.png) |
-| **App mobile** | ![App](design/screens/06-app-mobile.png) |
+Siga as [instruções de desenvolvimento](web/README.md) para instalar dependências e configurar um PostgreSQL de teste isolado. Utilize exclusivamente dados fictícios e variáveis de ambiente próprias; nunca conecte a produção nem publique credenciais.
 
-> Nas imagens os títulos aparecem com uma fonte substituta. O esboço original usa Playfair Display, Quicksand e Nunito Sans.
+O GitHub Actions executa verificações de tipos, build, testes, integração PostgreSQL, smoke tests, auditoria de dependências e verificação de segredos. [Histórico de CI](https://github.com/brcmorales/biomama-care/actions).
 
-As telas em `design/canvas-source/` são arquivos `.dc.html` do canvas de design e **não abrem direto no navegador**. Servem como registro do esboço.
+## Identidade visual
 
-## Paleta
+Cinco pétalas. Cinco pilares. Um propósito.
 
 | Cor | Hex |
-|---|---|
+| --- | --- |
 | Teal profundo | `#0A6B63` |
 | Verde-água | `#9ED3C7` |
 | Verde-sálvia | `#A9C2A3` |
-| Rosa pastel | `#FBC5CF` (decidido; o texto da marca cita `#F8C5CF`, diferença imperceptível) |
+| Rosa pastel | `#FBC5CF` |
 | Off-white | `#FAF6EE` |
 
-Fontes do esboço: Playfair Display (títulos), Quicksand e Nunito Sans (texto).
+Fontes do esboço: Playfair Display, Quicksand e Nunito Sans.
 
-## Próximos passos
+## Documentação e próximos passos
 
-- [`docs/escopo.md`](docs/escopo.md): escopo e decisões em aberto
-- [`docs/fluxogramas.md`](docs/fluxogramas.md): jornada da cliente, acesso ao agendamento, fluxo do admin
-- [`docs/banco-de-dados.md`](docs/banco-de-dados.md): modelo do banco de dados
-- [`docs/arquitetura-seguranca.md`](docs/arquitetura-seguranca.md): stack, riscos, GDPR e fases
-- [`docs/legal/`](docs/legal/README.md): rascunhos de política de privacidade, cookies e termos
+- [Escopo](docs/escopo.md) e [fluxogramas](docs/fluxogramas.md)
+- [Modelo do banco](docs/banco-de-dados.md)
+- [Arquitetura e segurança](docs/arquitetura-seguranca.md)
+- [Rascunhos legais](docs/legal/README.md)
+- [Prontidão para produção](docs/production-readiness.md)
 
-
-## Código (fase 1)
-
-O projeto Next.js está em [`web/`](web/README.md) (Home, Serviços, Login/Cadastro, Agendamento, EN/PT). Ainda não foi instalado nem compilado: veja o status no README de `web/`.
+Antes de novas liberações em produção, validar as condições de lançamento, revisar atualizações de dependências e testar em ambiente isolado. O conceito de aplicativo móvel é um esboço, não um aplicativo publicado.
